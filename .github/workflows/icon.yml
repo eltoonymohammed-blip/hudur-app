@@ -1,0 +1,52 @@
+name: icon
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/icon.yml'
+permissions:
+  contents: write
+jobs:
+  u:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply icons
+        run: |
+          python3 - <<'PY'
+          import json
+          p = 'index.html'
+          s = open(p, encoding='utf-8').read()
+          old = '<link rel="apple-touch-icon" href="icon-192.png">'
+          assert s.count(old) == 1, s.count(old)
+          new = ('<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">\n'
+                 '<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">\n'
+                 '<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">')
+          s = s.replace(old, new)
+          assert 'href="manifest.webmanifest"' in s
+          open(p, 'w', encoding='utf-8').write(s)
+
+          m = json.load(open('manifest.webmanifest', encoding='utf-8'))
+          m['icons'] = [
+              {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+              {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+              {"src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+              {"src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any"},
+          ]
+          json.dump(m, open('manifest.webmanifest', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+
+          w = open('sw.js', encoding='utf-8').read()
+          w = w.replace("const CACHE = 'hudur-v9-qrsheet';", "const CACHE = 'hudur-v10-crownicon';")
+          oldassets = "const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];"
+          newassets = "const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './apple-touch-icon.png', './favicon-32.png', './favicon-48.png'];"
+          assert oldassets in w
+          w = w.replace(oldassets, newassets)
+          assert 'hudur-v10-crownicon' in w
+          open('sw.js', 'w', encoding='utf-8').write(w)
+          print('patched')
+          PY
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Point manifest, page icons and service worker at the crown icons"
+          git push
