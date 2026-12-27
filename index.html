@@ -6,7 +6,14 @@
 <meta name="theme-color" content="#1f6feb">
 <title>حضور وانصراف الطلاب - النسخة الكاملة</title>
 <style>
-  :root{--bg:#f4f6fb;--card:#fff;--ink:#1c2333;--muted:#6b7484;--blue:#1f6feb;--green:#1a9e54;--red:#d64545;--line:#e5e9f2;--shadow:0 2px 10px rgba(20,30,60,.07);}
+  :root{--bg:#f4f6fb;--card:#fff;--ink:#1c2333;--muted:#6b7484;--blue:#1f6feb;--green:#1a9e54;--red:#d64545;--line:#e5e9f2;--shadow:0 2px 10px rgba(20,30,60,.07);
+    --soft:#eef2f9;--soft2:#f2f6fd;--field:#fff;--nav:#fff;--avatar:#e3ecfd;
+    --chip-in:#e6f6ec;--chip-out:#eaf1fe;--chip-abs:#fdeaea;--chip-none:#eef2f9;}
+  html.dark{--bg:#0d1420;--card:#161e2c;--ink:#e7edf7;--muted:#97a3b8;--line:#27303f;--shadow:0 2px 10px rgba(0,0,0,.45);
+    --soft:#1f2937;--soft2:#1b2432;--field:#101827;--nav:#121a26;--avatar:#1c2b45;
+    --chip-in:#12301f;--chip-out:#122542;--chip-abs:#3a1a1c;--chip-none:#1f2937;
+    --blue:#3b82f6;--green:#22b268;--red:#ef5350;}
+  .theme-btn{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.18);color:#fff;font-size:15px;padding:7px 11px;border-radius:10px;font-weight:700;}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:76px;}
   header{background:var(--blue);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10;}
@@ -19,34 +26,34 @@
   .stat b{display:block;font-size:20px;}
   .stat span{font-size:12px;color:var(--muted);}
   .stat.g b{color:var(--green);} .stat.r b{color:var(--red);} .stat.b b{color:var(--blue);}
-  input[type=text],input[type=number],input[type=date],input[type=month],select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink);}
+  input[type=text],input[type=number],input[type=date],input[type=month],input[type=time],select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:var(--field);color:var(--ink);}
   input:focus,select:focus{outline:2px solid rgba(31,111,235,.35);border-color:var(--blue);}
   .row{display:flex;gap:8px;} .row>*{flex:1;}
   button{font-family:inherit;cursor:pointer;border:none;border-radius:10px;font-size:14px;padding:10px 12px;}
   .btn-primary{background:var(--blue);color:#fff;font-weight:600;}
-  .btn-ghost{background:#eef2f9;color:var(--ink);}
+  .btn-ghost{background:var(--soft);color:var(--ink);}
   .student{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);}
   .student:last-child{border-bottom:none;}
-  .avatar{width:38px;height:38px;border-radius:50%;background:#e3ecfd;color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--avatar);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;}
   .s-info{flex:1;min-width:0;}
   .s-name{font-weight:600;font-size:15px;}
   .s-meta{font-size:12px;color:var(--muted);margin-top:1px;}
   .actions{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end;}
   .chip{font-size:11.5px;padding:5px 9px;border-radius:20px;font-weight:600;}
-  .chip-in{background:#e6f6ec;color:var(--green);}
-  .chip-out{background:#eaf1fe;color:var(--blue);}
-  .chip-absent{background:#fdeaea;color:var(--red);}
-  .chip-none{background:#eef2f9;color:var(--muted);}
-  .chip-paid{background:#e6f6ec;color:var(--green);}
-  .chip-unpaid{background:#fdeaea;color:var(--red);}
+  .chip-in{background:var(--chip-in);color:var(--green);}
+  .chip-out{background:var(--chip-out);color:var(--blue);}
+  .chip-absent{background:var(--chip-abs);color:var(--red);}
+  .chip-none{background:var(--chip-none);color:var(--muted);}
+  .chip-paid{background:var(--chip-in);color:var(--green);}
+  .chip-unpaid{background:var(--chip-abs);color:var(--red);}
   .mini{padding:7px 9px;font-size:12.5px;border-radius:8px;font-weight:600;}
   .mini.g{background:var(--green);color:#fff;} .mini.b{background:var(--blue);color:#fff;}
-  .mini.r{background:var(--red);color:#fff;} .mini.o{background:#eef2f9;color:var(--ink);}
+  .mini.r{background:var(--red);color:#fff;} .mini.o{background:var(--soft);color:var(--ink);}
   .del{background:none;color:var(--red);font-size:16px;padding:4px 6px;}
-  nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom);}
-  nav button{flex:1;background:none;padding:9px 2px 11px;font-size:11.5px;color:var(--muted);border-radius:0;}
+  nav{position:fixed;bottom:0;right:0;left:0;background:var(--nav);border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom);}
+  nav button{flex:1;background:none;padding:9px 1px 11px;font-size:9.8px;color:var(--muted);border-radius:0;white-space:nowrap;}
   nav button.active{color:var(--blue);font-weight:700;}
-  nav button .ico{display:block;font-size:19px;margin-bottom:2px;}
+  nav button .ico{display:block;font-size:17px;margin-bottom:2px;}
   .empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:14px;}
   table{width:100%;border-collapse:collapse;font-size:13px;}
   th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;}
@@ -61,39 +68,39 @@
   .scan-bar .res{font-size:16px;font-weight:700;min-height:24px;margin-bottom:10px;}
   .scan-frame{position:absolute;top:50%;right:50%;transform:translate(50%,-60%);width:220px;height:220px;border:3px solid rgba(255,255,255,.85);border-radius:18px;pointer-events:none;}
   .modal{position:fixed;inset:0;background:rgba(10,15,30,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;}
-  .modal .box{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:320px;text-align:center;}
+  .modal .box{background:var(--card);border-radius:16px;padding:18px;width:100%;max-width:320px;text-align:center;}
   .modal .box svg,.modal .box img{width:220px;height:220px;}
   .fab{width:100%;padding:14px;font-size:16px;font-weight:700;background:linear-gradient(135deg,#1f6feb,#1550b8);color:#fff;border-radius:14px;margin-bottom:12px;box-shadow:var(--shadow);}
   .fee-note{font-size:12px;color:var(--muted);margin-top:6px;}
-  input[type=tel],textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink);}
+  input[type=tel],textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:var(--field);color:var(--ink);}
   textarea{resize:vertical;}
   .chiprow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
-  .fchip{background:#eef2f9;color:var(--ink);padding:7px 12px;border-radius:20px;font-size:12.5px;font-weight:600;}
+  .fchip{background:var(--soft);color:var(--ink);padding:7px 12px;border-radius:20px;font-size:12.5px;font-weight:600;}
   .fchip.on{background:var(--blue);color:#fff;}
   .mini.w{background:#25d366;color:#fff;}
   .modal .box label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px;text-align:right;}
   .phone-meta{direction:ltr;unicode-bidi:embed;}
 
   /* ---- جدول المجموعات وصفحة المجموعة ---- */
-  .tblwrap{overflow:auto;-webkit-overflow-scrolling:touch;border-radius:12px;background:#fff;}
+  .tblwrap{overflow:auto;-webkit-overflow-scrolling:touch;border-radius:12px;background:var(--card);}
   table.gtbl{width:auto;min-width:100%;border-collapse:collapse;font-size:12.5px;}
   table.gtbl th,table.gtbl td{padding:6px 7px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right;vertical-align:middle;}
-  table.gtbl thead th{background:#f2f6fd;font-size:11.5px;color:var(--muted);font-weight:700;position:sticky;top:0;z-index:2;}
-  table.gtbl td.nm,table.gtbl th.nm{position:sticky;right:0;background:#fff;z-index:1;box-shadow:-1px 0 0 var(--line);min-width:110px;white-space:normal;}
-  table.gtbl thead th.nm{background:#f2f6fd;z-index:3;}
+  table.gtbl thead th{background:var(--soft2);font-size:11.5px;color:var(--muted);font-weight:700;position:sticky;top:0;z-index:2;}
+  table.gtbl td.nm,table.gtbl th.nm{position:sticky;right:0;background:var(--card);z-index:1;box-shadow:-1px 0 0 var(--line);min-width:110px;white-space:normal;}
+  table.gtbl thead th.nm{background:var(--soft2);z-index:3;}
   table.gtbl tr.grprow{cursor:pointer;}
   table.gtbl tr.grprow:active{background:#f5f8ff;}
-  .cellInp{width:78px;padding:5px 6px;border:1px solid var(--line);border-radius:7px;font-size:12.5px;font-family:inherit;background:#fff;color:var(--ink);}
+  .cellInp{width:78px;padding:5px 6px;border:1px solid var(--line);border-radius:7px;font-size:12.5px;font-family:inherit;background:var(--field);color:var(--ink);}
   .cellInp.num{width:52px;text-align:center;}
-  .cellSel{padding:5px 4px;border:1px solid var(--line);border-radius:7px;font-size:12px;font-family:inherit;background:#fff;color:var(--ink);min-width:96px;}
-  .mini2{padding:5px 8px;font-size:11.5px;border-radius:7px;font-weight:700;background:#eef2f9;color:var(--ink);}
+  .cellSel{padding:5px 4px;border:1px solid var(--line);border-radius:7px;font-size:12px;font-family:inherit;background:var(--field);color:var(--ink);min-width:96px;}
+  .mini2{padding:5px 8px;font-size:11.5px;border-radius:7px;font-weight:700;background:var(--soft);color:var(--ink);}
   .chip.paychip{border:none;cursor:pointer;font-family:inherit;padding:6px 10px;}
   .stats.s4{gap:6px;}
   .stats.s4 .stat{padding:8px 4px;}
   .stats.s4 .stat b{font-size:17px;}
   .stats.s4 .stat span{font-size:10.5px;}
   .gv-head{display:flex;align-items:center;gap:8px;}
-  .gv-back{background:#eef2f9;color:var(--ink);font-weight:700;font-size:13px;padding:8px 12px;border-radius:10px;flex:none;}
+  .gv-back{background:var(--soft);color:var(--ink);font-weight:700;font-size:13px;padding:8px 12px;border-radius:10px;flex:none;}
   .gv-title{font-size:16px;font-weight:700;}
   .gv-sub{font-size:11.5px;color:var(--muted);margin-top:2px;}
 
@@ -104,11 +111,11 @@
   .mnrow .mn-name{font-weight:600;font-size:14.5px;}
   .mnrow .mn-meta{font-size:11.5px;color:var(--muted);margin-top:2px;}
   .seg{display:flex;gap:4px;flex:none;}
-  .seg button{padding:8px 10px;font-size:12.5px;font-weight:700;border-radius:8px;background:#eef2f9;color:var(--ink);}
+  .seg button{padding:8px 10px;font-size:12.5px;font-weight:700;border-radius:8px;background:var(--soft);color:var(--ink);}
   .seg button.on-in{background:var(--green);color:#fff;}
   .seg button.on-out{background:var(--blue);color:#fff;}
   .seg button.on-abs{background:var(--red);color:#fff;}
-  .mn-time{padding:8px 9px;font-size:12.5px;border-radius:8px;background:#eef2f9;color:var(--ink);font-weight:700;flex:none;}
+  .mn-time{padding:8px 9px;font-size:12.5px;border-radius:8px;background:var(--soft);color:var(--ink);font-weight:700;flex:none;}
   .fab.green{background:linear-gradient(135deg,#1a9e54,#127a41);}
 
   #printArea{display:none;}
@@ -155,9 +162,11 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 </head>
 <body>
+<script>(function(){try{var t=localStorage.getItem('hudur_theme_v1');if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}if(t==='dark')document.documentElement.classList.add('dark');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <header>
   <h1>📋 حضور وانصراف الطلاب</h1>
   <div class="sub" id="todayLine"></div>
+  <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="وضع ليلي / نهاري">🌙</button>
 </header>
 <main>
   <section id="tab-today">
@@ -247,6 +256,7 @@
         <div class="stat b"><b id="gvSum">0</b><span>المحصّل (ج)</span></div>
       </div>
       <button class="btn-primary" style="width:100%;margin-top:10px;" onclick="openManual(curGroup)">✍️ تسجيل حضور المجموعة دي يدوي</button>
+      <button class="btn-ghost" style="width:100%;margin-top:8px;" onclick="openGroupSessions(curGroup)">📅 حصص المجموعة دي</button>
       <input type="text" id="gvSearch" placeholder="🔍 بحث بالاسم أو رقم الطالب أو ولي الأمر…" oninput="renderGroupView()" style="margin-top:10px;">
     </div>
     <div class="card" style="padding:8px;">
@@ -281,6 +291,59 @@
       <div class="fee-note">«الكل حاضر» بيسجل حضور كل الطلاب اللي في القائمة الظاهرة دلوقتي بالساعة الحالية، وبعدها علّم الغائبين بس. دوس على الحاضر/الغائب تاني لو عايز تشيل التسجيل.</div>
     </div>
     <div class="card"><div id="mnList"></div></div>
+  </section>
+
+  <section id="tab-sessions" class="hidden">
+    <div class="card">
+      <h3 class="sec">إضافة حصة (محاضرة)</h3>
+      <div class="row" style="margin-bottom:8px;">
+        <select id="sessGroup" onchange="sessGroupChanged()"></select>
+        <input type="date" id="sessDate">
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <input type="number" id="sessNo" placeholder="رقم الحصة" inputmode="numeric">
+        <input type="text" id="sessTeacher" placeholder="المدرس">
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <label style="flex:1;font-size:13px;">من الساعة<input type="time" id="sessStart"></label>
+        <label style="flex:1;font-size:13px;">إلى الساعة<input type="time" id="sessEnd"></label>
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="addSession()">إضافة الحصة</button>
+      <div class="fee-note">رقم الحصة والمدرس والميعاد بيتظبطوا لوحدهم من المجموعة وتقدر تعدّلهم. كل حصة ليها حضورها لوحدها.</div>
+    </div>
+    <div class="card" style="padding:8px;">
+      <div style="padding:6px 4px 10px;">
+        <h3 class="sec" style="margin:0 0 8px;">الحصص (<span id="sessCount">0</span>)</h3>
+        <div class="chiprow" id="sessChips"></div>
+      </div>
+      <div id="sessTable"></div>
+      <div class="fee-note" style="padding:8px 4px 2px;">دوس على أي حصة تفتح حضورها. الأسماء اللي بتظهر هي الحاضرين، وفوق زر 🚫 الغياب يوريك غايبين نفس الحصة.</div>
+    </div>
+  </section>
+
+  <section id="tab-session" class="hidden">
+    <div class="card">
+      <div class="gv-head">
+        <button class="gv-back" onclick="backToSessions()">→ رجوع</button>
+        <div style="flex:1;min-width:0;">
+          <div class="gv-title" id="ssTitle">الحصة</div>
+          <div class="gv-sub" id="ssSub"></div>
+        </div>
+      </div>
+      <div class="stats s4" style="margin:12px 0 4px;">
+        <div class="stat g"><b id="ssIn">0</b><span>حاضر</span></div>
+        <div class="stat r"><b id="ssAbs">0</b><span>غائب</span></div>
+        <div class="stat"><b id="ssLeft">0</b><span>لسه</span></div>
+      </div>
+      <div class="chiprow" id="ssViews"></div>
+    </div>
+    <div class="card">
+      <div class="row">
+        <button class="btn-primary" onclick="sessAllPresent()">✅ الكل حاضر</button>
+        <button class="btn-ghost" onclick="sessClear()">↺ تصفير الحصة</button>
+      </div>
+    </div>
+    <div class="card"><div id="ssList"></div></div>
   </section>
 
   <section id="tab-pay" class="hidden">
@@ -381,6 +444,7 @@
   <button class="active" data-tab="today" onclick="showTab('today',this)"><span class="ico">✅</span>اليوم</button>
   <button data-tab="students" onclick="showTab('students',this)"><span class="ico">🎓</span>الطلاب</button>
   <button data-tab="groups" onclick="showTab('groups',this)"><span class="ico">👥</span>المجموعات</button>
+  <button data-tab="sessions" onclick="showTab('sessions',this)"><span class="ico">📅</span>الحصص</button>
   <button data-tab="pay" onclick="showTab('pay',this)"><span class="ico">💰</span>المدفوعات</button>
   <button data-tab="follow" onclick="showTab('follow',this)"><span class="ico">📌</span>متابعة</button>
   <button data-tab="history" onclick="showTab('history',this)"><span class="ico">🗓️</span>السجل</button>
@@ -396,8 +460,8 @@
   </div>
 </div>
 
-<div id="qrSheet" class="hidden" style="position:fixed;inset:0;background:#fff;z-index:60;overflow:auto;padding:12px;direction:rtl;">
-  <div style="position:sticky;top:0;background:#fff;padding:6px 0 10px;display:flex;gap:8px;z-index:2;">
+<div id="qrSheet" class="hidden" style="position:fixed;inset:0;background:var(--card);z-index:60;overflow:auto;padding:12px;direction:rtl;">
+  <div style="position:sticky;top:0;background:var(--card);padding:6px 0 10px;display:flex;gap:8px;z-index:2;">
     <button class="btn-primary" style="flex:1;" onclick="printQRSheet()">🖨️ طباعة</button>
     <button class="btn-ghost" style="flex:1;" onclick="closeQRSheet()">إغلاق</button>
   </div>
@@ -10559,12 +10623,14 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 /***/ })
 /******/ ])["default"];
 });</script>
-<script>const LS_STUDENTS='hudur_students_v1', LS_ATT='hudur_att_v1', LS_PAY='hudur_pay_v1', LS_SET='hudur_settings_v1', LS_GROUPS='hudur_groups_v1';
+<script>const LS_STUDENTS='hudur_students_v1', LS_ATT='hudur_att_v1', LS_PAY='hudur_pay_v1', LS_SET='hudur_settings_v1', LS_GROUPS='hudur_groups_v1', LS_SESS='hudur_sessions_v1', LS_SATT='hudur_satt_v1';
 let students=load(LS_STUDENTS,[]);
 let att=load(LS_ATT,{});
 let pay=load(LS_PAY,{});
 let settings=load(LS_SET,{defaultFee:''});
 let groups=load(LS_GROUPS,[]);
+let sessions=load(LS_SESS,[]);
+let satt=load(LS_SATT,{});
 const DEFAULT_TEMPLATE='السلام عليكم، نحيط سيادتكم علمًا بأن الطالب {name} تغيب اليوم {date} عن الحصة. برجاء المتابعة. شكرًا لحضرتكم.';
 students.forEach(s=>{s.phone=s.phone||'';s.gphone=s.gphone||'';s.groupId=s.groupId||'';s.fee=s.fee||'';s.grade=s.grade||'';
   s.school=s.school||'';s.schoolNo=s.schoolNo||'';s.status=s.status||'';s.hw=s.hw||'';s.exam1=s.exam1||'';s.exam2=s.exam2||'';
@@ -10574,7 +10640,7 @@ if(typeof settings.waTemplate!=='string'||!settings.waTemplate.trim())settings.w
 let todayFilter='',payFilter='',followFilter='';
 
 function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
-function save(){localStorage.setItem(LS_STUDENTS,JSON.stringify(students));localStorage.setItem(LS_ATT,JSON.stringify(att));localStorage.setItem(LS_PAY,JSON.stringify(pay));localStorage.setItem(LS_SET,JSON.stringify(settings));localStorage.setItem(LS_GROUPS,JSON.stringify(groups));}
+function save(){localStorage.setItem(LS_STUDENTS,JSON.stringify(students));localStorage.setItem(LS_ATT,JSON.stringify(att));localStorage.setItem(LS_PAY,JSON.stringify(pay));localStorage.setItem(LS_SET,JSON.stringify(settings));localStorage.setItem(LS_GROUPS,JSON.stringify(groups));localStorage.setItem(LS_SESS,JSON.stringify(sessions));localStorage.setItem(LS_SATT,JSON.stringify(satt));}
 function pad(n){return String(n).padStart(2,'0');}
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function monthKey(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1);}
@@ -10590,12 +10656,14 @@ function fmtPhone(p){return '<span class="phone-meta">'+esc(p)+'</span>';}
 function qrSvg(id,cell){const q=qrcode(0,'M');q.addData('HUDUR:'+id);q.make();return q.createSvgTag({cellSize:cell||6,margin:2,scalable:true});}
 
 function showTab(name,btn){
-  ['today','students','groups','groupview','manual','pay','follow','history','reports'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==name));
+  ['today','students','groups','groupview','manual','sessions','session','pay','follow','history','reports'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==name));
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   if(name!=='groupview'){try{if(location.hash.indexOf('#g=')===0)history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
   if(name==='groupview'){renderGroupView();return;}
   if(name==='manual'){renderManual();return;}
+  if(name==='sessions'){renderSessions();return;}
+  if(name==='session'){renderSession();return;}
   if(name==='today')renderToday();
   if(name==='students')renderStudents();
   if(name==='groups')renderGroups();
@@ -10692,7 +10760,7 @@ function lateMin(sid,r){
 function editTime(id){openTimeEdit(id);}
 
 /* ---- تسجيل الحضور يدوي ---- */
-let mnGroup='',timeSid='';
+let mnGroup='',timeSid='',timeMode='day';
 function openManual(g){
   if(g===undefined)g=todayFilter||'';
   mnGroup=g||'';
@@ -10774,16 +10842,17 @@ function mnClearDay(){
   list.forEach(function(s){delete rec[s.id];});
   save();renderManual();renderToday();toast('اتصفّر تسجيل اليوم');
 }
-function openTimeEdit(sid){
+function openTimeEdit(sid,mode){
   const s=students.find(function(x){return x.id===sid;});if(!s)return;
   timeSid=sid;
-  const r=(att[todayKey()]||{})[sid];
+  timeMode=(mode==='sess')?'sess':'day';
+  const r=(timeMode==='sess'?((satt[curSess]||{})[sid]):((att[todayKey()]||{})[sid]));
   document.getElementById('timeName').textContent='⏱ وقت '+s.name;
   document.getElementById('timeIn').value=(r&&r.in)?r.in:nowTime();
   document.getElementById('timeOut').value=(r&&r.out)?r.out:'';
   document.getElementById('timeModal').classList.remove('hidden');
 }
-function closeTime(){document.getElementById('timeModal').classList.add('hidden');timeSid='';}
+function closeTime(){document.getElementById('timeModal').classList.add('hidden');timeSid='';timeMode='day';}
 function saveTimeEdit(){
   const sid=timeSid;
   const s=students.find(function(x){return x.id===sid;});
@@ -10792,6 +10861,14 @@ function saveTimeEdit(){
   const tout=document.getElementById('timeOut').value.trim();
   if(!/^\d{1,2}:\d{2}$/.test(tin)){toast('اكتب وقت الحضور بالشكل 16:30');return;}
   if(tout&&!/^\d{1,2}:\d{2}$/.test(tout)){toast('اكتب وقت الانصراف بالشكل 18:00');return;}
+  if(timeMode==='sess'){
+    const ss=sessions.find(function(x){return x.id===curSess;});
+    const rec=sessRec(curSess);
+    if(!rec[sid])rec[sid]={in:null,out:null,absent:false};
+    const r=rec[sid];r.absent=false;r.in=tin;r.out=tout||null;
+    if(ss)sessMirror(ss,sid,r);
+    save();closeTime();renderSession();toast('اتعدل الوقت ✅');return;
+  }
   const rec=dayRec(todayKey());
   if(!rec[sid])rec[sid]={in:null,out:null,absent:false,g:s.groupId};
   const r=rec[sid];r.absent=false;r.in=tin;r.out=tout||null;
@@ -10950,7 +11027,7 @@ function renderGroupView(){
       +'<td>'+cellInp(s.id,'recit',s.recit,'num',52)+'</td>'
       +'<td>'+cellInp(s.id,'recitW',s.recitW,'num',52)+'</td>'
       +'<td>'+cellInp(s.id,'interact',s.interact,'num',52)+'</td>'
-      +'<td>'+absCount(s.id)+'</td>'
+      +'<td>'+absCellHTML(s.id)+'</td>'
       +'<td>'+cellInp(s.id,'level',s.level,'text',64)+'</td>'
       +'<td>'+cellInp(s.id,'notes',s.notes,'text',120)+'</td>'
       +'<td>'+acc+'</td>'
@@ -11034,7 +11111,7 @@ function stuAttInfo(id){
   let ab=0;days.forEach(d=>{if(att[d][id].absent)ab++;});
   const ld=days[days.length-1],r=att[ld][id];
   const st=r.absent?'<span class="chip chip-absent">غائب</span>':'<span class="chip chip-in">'+(r.out?'انصرف':'حاضر')+(r.in?' '+esc(r.in):'')+'</span>';
-  return '<div class="s-meta">📌 آخر حالة: '+st+' ('+esc(ld)+') · عدد الحصص اللي غابها: <b>'+ab+'</b></div>';
+  return '<div class="s-meta">📌 آخر حالة: '+st+' ('+esc(ld)+') · عدد الحصص اللي غابها: <b>'+ab+'</b> · '+esc(absInfoText(id))+'</div>';
 }
 function renderStudents(){
   document.getElementById('stuCount').textContent=students.length;
@@ -11220,6 +11297,223 @@ function closeScanner(){
   document.getElementById('scannerOverlay').classList.add('hidden');
   if(scanTimer){clearInterval(scanTimer);scanTimer=null;}
   if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}
+}
+
+/* ---- الوضع الليلي / النهاري ---- */
+const LS_THEME='hudur_theme_v1';
+function curTheme(){return document.documentElement.classList.contains('dark')?'dark':'light';}
+function applyTheme(t){
+  document.documentElement.classList.toggle('dark',t==='dark');
+  document.documentElement.setAttribute('data-theme',t);
+  const m=document.querySelector('meta[name="theme-color"]');
+  if(m)m.setAttribute('content',t==='dark'?'#0d1420':'#1f6feb');
+  const b=document.getElementById('themeBtn');
+  if(b){b.textContent=t==='dark'?'☀️':'🌙';b.title=t==='dark'?'وضع نهاري':'وضع ليلي';}
+}
+function toggleTheme(){
+  const t=curTheme()==='dark'?'light':'dark';
+  try{localStorage.setItem(LS_THEME,t);}catch(e){}
+  applyTheme(t);
+  toast(t==='dark'?'🌙 وضع ليلي':'☀️ وضع نهاري');
+}
+
+/* ---- الحصص (المحاضرات) ---- */
+let sessFilter='',curSess='',sessView='in';
+function sessDayName(d){const dt=new Date((d||'')+'T12:00:00');return isNaN(dt.getTime())?'':DAYN[dt.getDay()];}
+function sessGroupOf(s){return groups.find(function(g){return g.id===s.groupId;});}
+function sessRec(id){if(!satt[id])satt[id]={};return satt[id];}
+function nextCode(){let mx=0;sessions.forEach(function(s){const c=parseInt(s.code,10);if(!isNaN(c)&&c>mx)mx=c;});return String(mx+1);}
+function nextNo(gid){let mx=0;sessions.forEach(function(s){if(s.groupId===gid){const c=parseInt(s.no,10);if(!isNaN(c)&&c>mx)mx=c;}});return String(mx+1);}
+function sessList(){return sessions.filter(function(s){return !sessFilter||s.groupId===sessFilter;}).slice().sort(function(a,b){const k=(b.date||'')+(b.code||'');const j=(a.date||'')+(a.code||'');return k<j?1:(k>j?-1:0);});}
+function sessGroupChanged(){
+  const g=groups.find(function(x){return x.id===document.getElementById('sessGroup').value;});
+  if(!g)return;
+  document.getElementById('sessTeacher').value=g.teacher||'';
+  document.getElementById('sessStart').value=g.start||'';
+  document.getElementById('sessEnd').value=g.end||'';
+  document.getElementById('sessNo').value=nextNo(g.id);
+}
+function addSession(){
+  const gsel=document.getElementById('sessGroup').value;
+  if(!gsel){toast('اختار المجموعة الأول');return;}
+  const g=groups.find(function(x){return x.id===gsel;});
+  const d=document.getElementById('sessDate').value||todayKey();
+  sessions.push({id:gid(),code:nextCode(),date:d,groupId:gsel,
+    no:document.getElementById('sessNo').value.trim()||nextNo(gsel),
+    teacher:document.getElementById('sessTeacher').value.trim()||(g?g.teacher:''),
+    start:document.getElementById('sessStart').value||(g?g.start:''),
+    end:document.getElementById('sessEnd').value||(g?g.end:''),
+    grade:g?g.grade:''});
+  save();renderSessions();toast('اتضافت الحصة ✅');
+}
+function delSession(id){
+  if(!confirm('حذف الحصة دي؟ سجل حضورها هيتشال.'))return;
+  sessions=sessions.filter(function(s){return s.id!==id;});
+  if(satt[id])delete satt[id];
+  if(curSess===id)curSess='';
+  save();renderSessions();toast('اتمسحت الحصة');
+}
+function sessStats(id){
+  const s=sessions.find(function(x){return x.id===id;});
+  const rec=sessRec(id);
+  const list=s?students.filter(function(x){return x.groupId===s.groupId;}):[];
+  let inC=0,outC=0,abC=0;
+  list.forEach(function(st){const r=rec[st.id];if(!r)return;if(r.absent)abC++;else if(r.out)outC++;else if(r.in)inC++;});
+  return {inC:inC,outC:outC,abC:abC,left:list.length-inC-outC-abC,tot:list.length,list:list,rec:rec};
+}
+function sessPick(g){sessFilter=g||'';renderSessions();}
+function openGroupSessions(g){sessFilter=g||'';showTab('sessions',document.querySelector('nav button[data-tab="sessions"]'));}
+function renderSessions(){
+  const sel=document.getElementById('sessGroup');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">اختار المجموعة…</option>'+groups.map(function(g){return '<option value="'+g.id+'"'+(g.id===cur?' selected':'')+'>'+esc(g.name)+'</option>';}).join('');
+  if(cur)sel.value=cur;
+  const dEl=document.getElementById('sessDate');
+  if(!dEl.value)dEl.value=todayKey();
+  document.getElementById('sessChips').innerHTML='<button class="fchip'+(sessFilter===''?' on':'')+'" onclick="sessPick(\'\')">الكل</button>'
+    +groups.map(function(g){return '<button class="fchip'+(sessFilter===g.id?' on':'')+'" onclick="sessPick(\''+g.id+'\')">'+esc(g.name)+'</button>';}).join('');
+  const list=sessList();
+  document.getElementById('sessCount').textContent=list.length;
+  const box=document.getElementById('sessTable');
+  if(!list.length){box.innerHTML='<div class="empty">مفيش حصص لسه. ضيف حصة من الفورم فوق.</div>';return;}
+  const head='<tr><th>كود</th><th>التاريخ</th><th>اليوم</th><th class="nm">المجموعة</th><th>الحصة</th><th>المدرس</th><th>الميعاد</th><th>الصف</th><th>حاضر</th><th>غائب</th><th></th></tr>';
+  const rows=list.map(function(s){
+    const g=sessGroupOf(s),st=sessStats(s.id);
+    return '<tr class="grprow" onclick="openSession(\''+s.id+'\')">'
+      +'<td>'+esc(s.code||'')+'</td>'
+      +'<td>'+esc(s.date||'')+'</td>'
+      +'<td>'+esc(sessDayName(s.date))+'</td>'
+      +'<td class="nm">'+esc(g?g.name:'—')+'</td>'
+      +'<td>'+esc(s.no||'—')+'</td>'
+      +'<td>'+esc(s.teacher||'—')+'</td>'
+      +'<td>'+esc((s.start||'')+(s.end?' - '+s.end:''))+'</td>'
+      +'<td>'+esc(s.grade||'—')+'</td>'
+      +'<td><b style="color:var(--green)">'+st.inC+st.outC+'</b></td>'
+      +'<td><b style="color:var(--red)">'+st.abC+'</b></td>'
+      +'<td><button class="mini2" onclick="event.stopPropagation();delSession(\''+s.id+'\')">✕</button></td>'
+      +'</tr>';
+  }).join('');
+  box.innerHTML='<div class="tblwrap"><table class="gtbl">'+head+rows+'</table></div>';
+}
+function openSession(id){
+  curSess=id;
+  const has=Object.keys(sessRec(id)).length>0;
+  sessView=has?'in':'all';
+  try{history.replaceState(null,'','#s='+encodeURIComponent(id));}catch(e){}
+  showTab('session',document.querySelector('nav button[data-tab="sessions"]'));
+  window.scrollTo({top:0});
+}
+function backToSessions(){curSess='';showTab('sessions',document.querySelector('nav button[data-tab="sessions"]'));}
+function setSessView(v){sessView=v;renderSession();}
+function sessMirror(s,sid,r){
+  const day=dayRec(s.date);
+  if(!r){delete day[sid];return;}
+  day[sid]={in:r.in||null,out:r.out||null,absent:!!r.absent,g:s.groupId,ses:s.id};
+}
+function sessSet(sid,val){
+  const s=sessions.find(function(x){return x.id===curSess;});if(!s)return;
+  const st=students.find(function(x){return x.id===sid;});if(!st)return;
+  const rec=sessRec(s.id);
+  const cur=rec[sid];
+  const curv=cur?(cur.absent?'absent':(cur.out?'out':'in')):'';
+  if(curv===val){delete rec[sid];sessMirror(s,sid,null);save();renderSession();toast('اتشال تسجيل '+st.name);return;}
+  if(!rec[sid])rec[sid]={in:null,out:null,absent:false};
+  const r=rec[sid];
+  if(val==='in'){r.absent=false;r.out=null;if(!r.in)r.in=nowTime();}
+  else if(val==='out'){r.absent=false;if(!r.in)r.in=nowTime();r.out=nowTime();}
+  else{r.absent=true;r.in=null;r.out=null;}
+  sessMirror(s,sid,r);
+  save();renderSession();
+  toast(val==='in'?('✅ حاضر: '+st.name):(val==='out'?('👋 انصرف: '+st.name):('🚫 غائب: '+st.name)));
+}
+function sessAllPresent(){
+  const s=sessions.find(function(x){return x.id===curSess;});if(!s)return;
+  const list=students.filter(function(x){return x.groupId===s.groupId;});
+  if(!list.length){toast('مفيش طلاب في المجموعة دي');return;}
+  const t=nowTime();
+  if(!confirm('تسجيل حضور '+list.length+' طالب في الحصة دي الساعة '+t+'؟'))return;
+  const rec=sessRec(s.id);
+  list.forEach(function(st){
+    if(!rec[st.id])rec[st.id]={in:null,out:null,absent:false};
+    const r=rec[st.id];r.absent=false;r.out=null;if(!r.in)r.in=t;
+    sessMirror(s,st.id,r);
+  });
+  save();renderSession();toast('✅ اتسجل حضور '+list.length+' طالب');
+}
+function sessClear(){
+  const s=sessions.find(function(x){return x.id===curSess;});if(!s)return;
+  if(!confirm('تصفير حضور الحصة دي؟'))return;
+  const rec=sessRec(s.id);
+  Object.keys(rec).forEach(function(id){sessMirror(s,id,null);});
+  satt[s.id]={};
+  save();renderSession();toast('اتصفّرت الحصة');
+}
+function sessAbsCount(sid){let n=0;Object.keys(satt).forEach(function(k){const r=(satt[k]||{})[sid];if(r&&r.absent)n++;});return n;}
+function dayAbsOnly(sid){let n=0;Object.keys(att).forEach(function(d){const r=(att[d]||{})[sid];if(r&&r.absent&&!r.ses)n++;});return n;}
+function absenceTotal(sid){return sessAbsCount(sid)+dayAbsOnly(sid);}
+function sessOrdered(gid){
+  return sessions.filter(function(s){return gid?s.groupId===gid:true;}).slice().sort(function(a,b){
+    const k=(a.date||'')+String(a.code||'').padStart(8,'0'),j=(b.date||'')+String(b.code||'').padStart(8,'0');
+    return k<j?-1:(k>j?1:0);
+  });
+}
+function sessStreak(sid){
+  const st=students.find(function(x){return x.id===sid;});if(!st)return 0;
+  const list=sessOrdered(st.groupId);
+  let n=0;
+  for(let i=list.length-1;i>=0;i--){
+    const r=(satt[list[i].id]||{})[sid];
+    if(r&&r.absent)n++;else break;
+  }
+  return n;
+}
+function absCellHTML(sid){
+  const t=absenceTotal(sid),k=sessStreak(sid);
+  if(!t)return '0';
+  return '<b style="color:var(--red)">'+t+'</b>'+(k>1?'<div class="gv-sub">'+k+' متتالية</div>':'');
+}
+function absInfoText(sid){
+  const t=absenceTotal(sid),k=sessStreak(sid);
+  return 'غياب الحصص: '+t+(t?' · آخرها '+k+' متتالية':'');
+}
+function sessRowHTML(st,r){
+  const val=r?(r.absent?'absent':(r.out?'out':'in')):'';
+  const when=(r&&!r.absent&&r.in)?(r.out?('دخل '+r.in+' · خرج '+r.out):('دخل '+r.in)):'';
+  return '<div class="mnrow">'
+    +'<div class="mn-info"><div class="mn-name">'+esc(st.name)+'</div><div class="mn-meta">'+(when?esc(when)+' · ':'')+statusChip(r)+((r&&r.absent)?(' · غاب <b style="color:var(--red)">'+absenceTotal(st.id)+'</b> حصة'+(sessStreak(st.id)>1?(' (آخرها '+sessStreak(st.id)+' متتالية)'):'')):'')+'</div></div>'
+    +'<div class="seg">'
+    +'<button class="'+(val==='in'?'on-in':'')+'" onclick="sessSet(\''+st.id+'\',\'in\')">حاضر</button>'
+    +'<button class="'+(val==='out'?'on-out':'')+'" onclick="sessSet(\''+st.id+'\',\'out\')">انصرف</button>'
+    +'<button class="'+(val==='absent'?'on-abs':'')+'" onclick="sessSet(\''+st.id+'\',\'absent\')">🚫 غائب</button>'
+    +'</div>'
+    +'<button class="mn-time" onclick="openTimeEdit(\''+st.id+'\',\'sess\')">⏱</button>'
+    +'</div>';
+}
+function renderSession(){
+  const s=sessions.find(function(x){return x.id===curSess;});
+  if(!s){document.getElementById('ssTitle').textContent='الحصة';return;}
+  const g=sessGroupOf(s),st=sessStats(s.id);
+  document.getElementById('ssTitle').textContent='📅 حصة '+(s.no||s.code||'')+' — '+(g?g.name:'');
+  document.getElementById('ssSub').textContent=[s.date,sessDayName(s.date),((s.start||'')+(s.end?' - '+s.end:'')),s.teacher,s.grade].filter(Boolean).join(' · ');
+  document.getElementById('ssIn').textContent=st.inC+st.outC;
+  document.getElementById('ssAbs').textContent=st.abC;
+  document.getElementById('ssLeft').textContent=st.left;
+  const chips=[['in','👥 الحاضرون',st.inC+st.outC],['abs','🚫 الغياب',st.abC],['all','الكل',st.tot]];
+  document.getElementById('ssViews').innerHTML=chips.map(function(c){
+    return '<button class="fchip'+(sessView===c[0]?' on':'')+'" onclick="setSessView(\''+c[0]+'\')">'+c[1]+' ('+c[2]+')</button>';
+  }).join('');
+  const rec=st.rec;
+  let list;
+  if(sessView==='in')list=st.list.filter(function(x){const r=rec[x.id];return r&&!r.absent;});
+  else if(sessView==='abs')list=st.list.filter(function(x){const r=rec[x.id];return r&&r.absent;});
+  else list=st.list;
+  const box=document.getElementById('ssList');
+  if(!st.list.length){box.innerHTML='<div class="empty">مفيش طلاب في المجموعة دي لسه.</div>';return;}
+  if(!list.length){
+    box.innerHTML='<div class="empty">'+(sessView==='abs'?'مفيش غايبين في الحصة دي 🎉':'مفيش حاضرين مسجلين لسه. دوس «✅ الكل حاضر» أو اختار «الكل» وسجل.' )+'</div>';
+    return;
+  }
+  box.innerHTML=list.map(function(x){return sessRowHTML(x,rec[x.id]);}).join('');
 }
 
 /* ---- Payments ---- */
@@ -11410,6 +11704,7 @@ function renderReport(){
     +info
     +'<div class="fee-note">'+stuAttInfo(id).replace('s-meta','x')+'</div>'
     +'<div class="fee-note">الشهور المدفوعة: '+(payMonths.length?payMonths.map(esc).join('، '):'ولا شهر لسه')+'</div>'
+    +'<div class="fee-note">'+esc(absInfoText(id))+'</div>'
     +(rows.length?'<div style="margin-top:8px;"><table><tr><th>التاريخ</th><th>حضور</th><th>انصراف</th><th>الحالة</th><th>التأخير</th></tr>'+rows.join('')+'</table></div>':'<div class="empty">مفيش سجلات حضور للطالب ده لسه.</div>');
 }
 
@@ -11517,12 +11812,14 @@ function clearAll(){
   document.getElementById('payMonth').value=monthKey();
   document.getElementById('followMonth').value=monthKey();
   fillGroupSelect(document.getElementById('newGroup'),'');renderDayBoxes([]);
+  applyTheme(curTheme());
   document.getElementById('waTemplate').value=settings.waTemplate||DEFAULT_TEMPLATE;
   ['renderToday','renderStudents','renderGroups','renderPay'].forEach(function(f){try{window[f]();}catch(e){console.warn(f,e);}});
   document.getElementById('newName').addEventListener('keydown',e=>{if(e.key==='Enter')addStudent();});
   try{
     const h=location.hash||'';
     if(h.indexOf('#g=')===0){curGroup=decodeURIComponent(h.slice(3))||'__none';showTab('groupview',document.querySelector('nav button[data-tab="groups"]'));}
+    else if(h.indexOf('#s=')===0){curSess=decodeURIComponent(h.slice(3));showTab('session',document.querySelector('nav button[data-tab="sessions"]'));}
     else if(h.indexOf('#tab=')===0){const t=h.slice(5);const b=document.querySelector('nav button[data-tab="'+t+'"]');if(b)showTab(t,b);}
   }catch(e){}
 })();
