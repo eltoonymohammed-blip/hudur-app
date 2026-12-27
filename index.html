@@ -97,11 +97,26 @@
   .gv-title{font-size:16px;font-weight:700;}
   .gv-sub{font-size:11.5px;color:var(--muted);margin-top:2px;}
 
+  /* ---- تسجيل الحضور يدوي ---- */
+  .mnrow{display:flex;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+  .mnrow:last-child{border-bottom:none;}
+  .mnrow .mn-info{flex:1;min-width:118px;}
+  .mnrow .mn-name{font-weight:600;font-size:14.5px;}
+  .mnrow .mn-meta{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .seg{display:flex;gap:4px;flex:none;}
+  .seg button{padding:8px 10px;font-size:12.5px;font-weight:700;border-radius:8px;background:#eef2f9;color:var(--ink);}
+  .seg button.on-in{background:var(--green);color:#fff;}
+  .seg button.on-out{background:var(--blue);color:#fff;}
+  .seg button.on-abs{background:var(--red);color:#fff;}
+  .mn-time{padding:8px 9px;font-size:12.5px;border-radius:8px;background:#eef2f9;color:var(--ink);font-weight:700;flex:none;}
+  .fab.green{background:linear-gradient(135deg,#1a9e54,#127a41);}
+
   #printArea{display:none;}
   .qrinline{display:none;}
   #qrSheetBody .qgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
   #qrSheetBody .qcard{border:1px dashed #666;padding:8px;text-align:center;}
   #qrSheetBody .qcard svg{width:150px;height:150px;display:block;margin:0 auto 4px;}
+  #qrSheetBody .qcard img.qimg{width:150px;height:150px;display:block;margin:0 auto 4px;}
   #qrSheetBody .qn{font-size:15px;font-weight:700;}
   #qrSheetBody .qg{font-size:11px;color:#444;}
   @media print{
@@ -110,11 +125,15 @@
     body:not(.printing) .qrinline svg{width:70px;height:70px;}
     body.printing>*:not(#printArea){display:none !important;}
     body.printing #printArea{display:block !important;direction:rtl;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#000;background:#fff;padding:0;}
+    body.printing{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
     body{background:#fff !important;padding:0 !important;}
     #printArea h2{margin:0 0 4px;font-size:20px;}
   #printArea .qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+    #printArea table.qtable{width:100%;border-collapse:collapse;}
+    #printArea table.qtable td{border:none;padding:5px;width:33.33%;vertical-align:top;page-break-inside:avoid;break-inside:avoid;}
     #printArea .qcard{border:1px dashed #666;padding:8px;text-align:center;page-break-inside:avoid;break-inside:avoid;}
     #printArea .qcard svg{width:150px;height:150px;display:block;margin:0 auto 4px;}
+    #printArea .qcard img.qimg{width:150px;height:150px;display:block;margin:0 auto 4px;}
     #printArea .qcard .qn{font-size:15px;font-weight:700;}
     #printArea .qcard .qg{font-size:11px;color:#444;}
     #printArea .qcard .qc{font-size:9px;color:#666;direction:ltr;}
@@ -143,6 +162,7 @@
 <main>
   <section id="tab-today">
     <button class="fab" onclick="openScanner()">📷 مسح باركود (حضور / انصراف)</button>
+    <button class="fab green" onclick="openManual()">✍️ تسجيل حضور يدوي (من غير باركود)</button>
     <div class="card">
       <input type="text" id="todaySearch" placeholder="🔍 تسجيل بالاسم: اكتب اسم الطالب…" oninput="renderToday()">
       <div class="chiprow" id="todayGroups"></div>
@@ -226,12 +246,41 @@
         <div class="stat b"><b id="gvPaid">0</b><span>مدفوع</span></div>
         <div class="stat b"><b id="gvSum">0</b><span>المحصّل (ج)</span></div>
       </div>
+      <button class="btn-primary" style="width:100%;margin-top:10px;" onclick="openManual(curGroup)">✍️ تسجيل حضور المجموعة دي يدوي</button>
       <input type="text" id="gvSearch" placeholder="🔍 بحث بالاسم أو رقم الطالب أو ولي الأمر…" oninput="renderGroupView()" style="margin-top:10px;">
     </div>
     <div class="card" style="padding:8px;">
       <div class="tblwrap" id="gvWrap"><div id="gvTable"></div></div>
       <div class="fee-note" style="padding:8px 4px 2px;">اسحب الجدول لليسار عشان تشوف باقي الأعمدة (الامتحانات، التسميع، المدفوع، الملاحظات…). من قائمة «الحضور» جنب اسم الطالب تسجّل حضوره أو غيابه على طول. اضغط على اسم الطالب تعدّل بياناته. الخانات الفاضية (الواجب، الامتحانات، التسميع، التفاعل، المستوى، الملاحظات، المدرسة) بتتحفظ أول ما تكتب فيها.</div>
     </div>
+  </section>
+
+  <section id="tab-manual" class="hidden">
+    <div class="card">
+      <div class="gv-head">
+        <button class="gv-back" onclick="backFromManual()">→ رجوع</button>
+        <div style="flex:1;min-width:0;">
+          <div class="gv-title">✍️ تسجيل الحضور يدوي</div>
+          <div class="gv-sub" id="mnSub">اختار المجموعة، وبعدين دوس حاضر أو انصرف أو غائب جنب كل طالب.</div>
+        </div>
+      </div>
+      <div class="chiprow" id="mnGroups" style="margin-top:10px;"></div>
+      <input type="text" id="mnSearch" placeholder="🔍 بحث باسم الطالب…" oninput="renderManual()" style="margin-top:10px;">
+    </div>
+    <div class="stats s4">
+      <div class="stat g"><b id="mnIn">0</b><span>حاضر</span></div>
+      <div class="stat b"><b id="mnOut">0</b><span>انصرف</span></div>
+      <div class="stat r"><b id="mnAbs">0</b><span>غائب</span></div>
+      <div class="stat"><b id="mnLeft">0</b><span>لسه</span></div>
+    </div>
+    <div class="card">
+      <div class="row">
+        <button class="btn-primary" onclick="mnAllPresent()">✅ الكل حاضر</button>
+        <button class="btn-ghost" onclick="mnClearDay()">↺ تصفير تسجيل اليوم</button>
+      </div>
+      <div class="fee-note">«الكل حاضر» بيسجل حضور كل الطلاب اللي في القائمة الظاهرة دلوقتي بالساعة الحالية، وبعدها علّم الغائبين بس. دوس على الحاضر/الغائب تاني لو عايز تشيل التسجيل.</div>
+    </div>
+    <div class="card"><div id="mnList"></div></div>
   </section>
 
   <section id="tab-pay" class="hidden">
@@ -353,6 +402,11 @@
     <button class="btn-ghost" style="flex:1;" onclick="closeQRSheet()">إغلاق</button>
   </div>
   <div id="qrSheetSel" style="margin-bottom:8px;"></div>
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+    <span style="font-size:13px;font-weight:600;">عدد النسخ لكل طالب</span>
+    <input type="number" id="qrCopies" value="1" min="1" max="20" inputmode="numeric" style="width:78px;" onchange="renderQRSheet()">
+    <span class="fee-note" style="margin:0;">لو عايز تطبع نفس الباركود أكتر من مرة</span>
+  </div>
   <div id="qrSheetBody"></div>
 </div>
 <div id="qrModal" class="modal hidden" onclick="if(event.target===this)closeQR()">
@@ -382,6 +436,20 @@
     <div class="row" style="margin-top:12px;">
       <button class="btn-primary" onclick="saveEdit()">حفظ</button>
       <button class="btn-ghost" onclick="closeEdit()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="timeModal" class="modal hidden" onclick="if(event.target===this)closeTime()">
+  <div class="box" style="max-width:340px;text-align:right;">
+    <h3 class="sec" id="timeName">تعديل وقت الحضور</h3>
+    <label>وقت الحضور</label>
+    <input type="time" id="timeIn">
+    <label>وقت الانصراف (اختياري)</label>
+    <input type="time" id="timeOut">
+    <div class="row" style="margin-top:12px;">
+      <button class="btn-primary" onclick="saveTimeEdit()">حفظ</button>
+      <button class="btn-ghost" onclick="closeTime()">إلغاء</button>
     </div>
   </div>
 </div>
@@ -10522,11 +10590,12 @@ function fmtPhone(p){return '<span class="phone-meta">'+esc(p)+'</span>';}
 function qrSvg(id,cell){const q=qrcode(0,'M');q.addData('HUDUR:'+id);q.make();return q.createSvgTag({cellSize:cell||6,margin:2,scalable:true});}
 
 function showTab(name,btn){
-  ['today','students','groups','groupview','pay','follow','history','reports'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==name));
+  ['today','students','groups','groupview','manual','pay','follow','history','reports'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==name));
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   if(name!=='groupview'){try{if(location.hash.indexOf('#g=')===0)history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
   if(name==='groupview'){renderGroupView();return;}
+  if(name==='manual'){renderManual();return;}
   if(name==='today')renderToday();
   if(name==='students')renderStudents();
   if(name==='groups')renderGroups();
@@ -10620,14 +10689,113 @@ function lateMin(sid,r){
   if(a==null||b==null)return 0;
   return Math.max(0,a-b);
 }
-function editTime(id,field){
-  const rec=dayRec(todayKey());const r=rec[id];if(!r)return;
-  const v=prompt(field==='in'?'وقت الحضور (مثال 16:30)':'وقت الانصراف (مثال 18:00)',r[field]||nowTime());
-  if(v===null)return;
-  const t=v.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-  const m=/^(\d{1,2}):(\d{2})$/.exec(t);
-  if(!m||+m[1]>23||+m[2]>59){toast('اكتب الوقت بالشكل ده 16:30');return;}
-  r[field]=pad(+m[1])+':'+m[2];save();renderToday();toast('اتعدل الوقت ✅');
+function editTime(id){openTimeEdit(id);}
+
+/* ---- تسجيل الحضور يدوي ---- */
+let mnGroup='',timeSid='';
+function openManual(g){
+  if(g===undefined)g=todayFilter||'';
+  mnGroup=g||'';
+  const sb=document.getElementById('mnSearch');if(sb)sb.value='';
+  showTab('manual',document.querySelector('nav button[data-tab="today"]'));
+  window.scrollTo({top:0});
+}
+function backFromManual(){showTab('today',document.querySelector('nav button[data-tab="today"]'));}
+function mnPick(g){mnGroup=g||'';renderManual();}
+function mnFlt(s){return mnGroup===''?true:(mnGroup==='__none'?!s.groupId:s.groupId===mnGroup);}
+function mnFiltered(){
+  const q=(document.getElementById('mnSearch').value||'').trim();
+  return students.filter(function(s){return mnFlt(s)&&(!q||s.name.indexOf(q)>-1||(s.phone||'').indexOf(q)>-1||(s.gphone||'').indexOf(q)>-1);});
+}
+function mnVal(r){return r?(r.absent?'absent':(r.out?'out':'in')):'';}
+function renderManual(){
+  const box=document.getElementById('mnGroups');
+  let h='<button class="fchip'+(mnGroup===''?' on':'')+'" onclick="mnPick(\'\')">الكل</button>';
+  groups.forEach(function(g){h+='<button class="fchip'+(mnGroup===g.id?' on':'')+'" onclick="mnPick(\''+g.id+'\')">'+esc(g.name)+'</button>';});
+  if(students.some(function(s){return !s.groupId;}))h+='<button class="fchip'+(mnGroup==='__none'?' on':'')+'" onclick="mnPick(\'__none\')">بدون مجموعة</button>';
+  box.innerHTML=h;
+  const g=groups.find(function(x){return x.id===mnGroup;});
+  document.getElementById('mnSub').textContent=g?[schedText(g),g.grade,g.teacher].filter(Boolean).join(' · '):(mnGroup==='__none'?'الطلاب اللي مش في أي مجموعة':'كل الطلاب — اختار المجموعة من فوق عشان تفلتر');
+  const rec=dayRec(todayKey());
+  const list=mnFiltered();
+  let inC=0,outC=0,abC=0;
+  const rowsHtml=list.map(function(s){
+    const r=rec[s.id],val=mnVal(r);
+    if(val==='in')inC++;else if(val==='out')outC++;else if(val==='absent')abC++;
+    return '<div class="mnrow">'
+      +'<div class="mn-info"><div class="mn-name">'+esc(s.name)+'</div><div class="mn-meta">'+esc(groupName(s.groupId))+' '+statusChip(r)+lateChip(s,r)+'</div></div>'
+      +'<div class="seg">'
+      +'<button class="'+(val==='in'?'on-in':'')+'" onclick="mnSet(\''+s.id+'\',\'in\')">حاضر</button>'
+      +'<button class="'+(val==='out'?'on-out':'')+'" onclick="mnSet(\''+s.id+'\',\'out\')">انصرف</button>'
+      +'<button class="'+(val==='absent'?'on-abs':'')+'" onclick="mnSet(\''+s.id+'\',\'absent\')">غائب</button>'
+      +'</div>'
+      +'<button class="mn-time" onclick="openTimeEdit(\''+s.id+'\')" title="تعديل الوقت">⏱</button>'
+      +'</div>';
+  }).join('');
+  const box2=document.getElementById('mnList');
+  if(!students.length)box2.innerHTML='<div class="empty">مفيش طلاب لسه. ضيفهم من تبويب «الطلاب».</div>';
+  else if(!list.length)box2.innerHTML='<div class="empty">مفيش طلاب في الفلتر ده.</div>';
+  else box2.innerHTML=rowsHtml;
+  document.getElementById('mnIn').textContent=inC;
+  document.getElementById('mnOut').textContent=outC;
+  document.getElementById('mnAbs').textContent=abC;
+  document.getElementById('mnLeft').textContent=list.length-inC-outC-abC;
+}
+function mnSet(sid,val){
+  const s=students.find(function(x){return x.id===sid;});if(!s)return;
+  const rec=dayRec(todayKey());
+  const cur=rec[sid];
+  if(mnVal(cur)===val){delete rec[sid];save();renderManual();renderToday();toast('اتشال تسجيل '+s.name);return;}
+  if(!rec[sid])rec[sid]={in:null,out:null,absent:false,g:s.groupId};
+  const r=rec[sid];
+  if(val==='in'){r.absent=false;r.out=null;if(!r.in)r.in=nowTime();}
+  else if(val==='out'){r.absent=false;if(!r.in)r.in=nowTime();r.out=nowTime();}
+  else{r.absent=true;r.in=null;r.out=null;}
+  save();renderManual();renderToday();
+  toast(val==='in'?('✅ حاضر: '+s.name):(val==='out'?('👋 انصرف: '+s.name):('🚫 غائب: '+s.name)));
+}
+function mnAllPresent(){
+  const list=mnFiltered();
+  if(!list.length){toast('مفيش طلاب في القائمة');return;}
+  const t=nowTime();
+  if(!confirm('تسجيل حضور '+list.length+' طالب الساعة '+t+'؟'))return;
+  const rec=dayRec(todayKey());
+  list.forEach(function(s){
+    if(!rec[s.id])rec[s.id]={in:null,out:null,absent:false,g:s.groupId};
+    const r=rec[s.id];r.absent=false;r.out=null;if(!r.in)r.in=t;
+  });
+  save();renderManual();renderToday();toast('✅ اتسجل حضور '+list.length+' طالب');
+}
+function mnClearDay(){
+  const list=mnFiltered();
+  if(!list.length){toast('مفيش طلاب في القائمة');return;}
+  if(!confirm('تصفير تسجيل اليوم لـ '+list.length+' طالب؟ الحضور والغياب النهاردة هيتشالوا.'))return;
+  const rec=dayRec(todayKey());
+  list.forEach(function(s){delete rec[s.id];});
+  save();renderManual();renderToday();toast('اتصفّر تسجيل اليوم');
+}
+function openTimeEdit(sid){
+  const s=students.find(function(x){return x.id===sid;});if(!s)return;
+  timeSid=sid;
+  const r=(att[todayKey()]||{})[sid];
+  document.getElementById('timeName').textContent='⏱ وقت '+s.name;
+  document.getElementById('timeIn').value=(r&&r.in)?r.in:nowTime();
+  document.getElementById('timeOut').value=(r&&r.out)?r.out:'';
+  document.getElementById('timeModal').classList.remove('hidden');
+}
+function closeTime(){document.getElementById('timeModal').classList.add('hidden');timeSid='';}
+function saveTimeEdit(){
+  const sid=timeSid;
+  const s=students.find(function(x){return x.id===sid;});
+  if(!s){closeTime();return;}
+  const tin=document.getElementById('timeIn').value.trim();
+  const tout=document.getElementById('timeOut').value.trim();
+  if(!/^\d{1,2}:\d{2}$/.test(tin)){toast('اكتب وقت الحضور بالشكل 16:30');return;}
+  if(tout&&!/^\d{1,2}:\d{2}$/.test(tout)){toast('اكتب وقت الانصراف بالشكل 18:00');return;}
+  const rec=dayRec(todayKey());
+  if(!rec[sid])rec[sid]={in:null,out:null,absent:false,g:s.groupId};
+  const r=rec[sid];r.absent=false;r.in=tin;r.out=tout||null;
+  save();closeTime();renderManual();renderToday();toast('اتعدل الوقت ✅');
 }
 function delGroup(id){
   if(!confirm('حذف المجموعة؟ الطلاب اللي فيها هيبقوا "بدون مجموعة" وبياناتهم هتفضل.'))return;
@@ -10769,16 +10937,14 @@ function renderGroupView(){
     return '<tr>'
       +'<td><button class="mini2" onclick="openQR(\''+s.id+'\')">QR</button></td>'
       +'<td class="nm"><b style="cursor:pointer;display:block;max-width:122px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" onclick="openEdit(\''+s.id+'\')">'+esc(s.name)+'</b></td>'
-      +'<td>'+attSel(s.id,val)+'</td>'
-      +'<td>'+acc+'</td>'
-      +'<td>'+tcell+'</td>'
-      +'<td style="cursor:pointer;" onclick="gvPay(\''+s.id+'\')">'+amt+'</td>'
       +'<td>'+cellInp(s.id,'phone',s.phone,'tel',96)+'</td>'
       +'<td>'+cellInp(s.id,'gphone',s.gphone,'tel',96)+'</td>'
-      +'<td>'+cellInp(s.id,'school',s.school,'text',92)+'</td>'
       +'<td>'+cellInp(s.id,'schoolNo',s.schoolNo,'tel',84)+'</td>'
       +'<td>'+cellInp(s.id,'status',s.status,'text',74)+'</td>'
+      +'<td>'+cellInp(s.id,'school',s.school,'text',92)+'</td>'
+      +'<td>'+tcell+'</td>'
       +'<td>'+cellInp(s.id,'hw',s.hw,'num',52)+'</td>'
+      +'<td>'+attSel(s.id,val)+'</td>'
       +'<td>'+cellInp(s.id,'exam1',s.exam1,'num',52)+'</td>'
       +'<td>'+cellInp(s.id,'exam2',s.exam2,'num',52)+'</td>'
       +'<td>'+cellInp(s.id,'recit',s.recit,'num',52)+'</td>'
@@ -10787,10 +10953,12 @@ function renderGroupView(){
       +'<td>'+absCount(s.id)+'</td>'
       +'<td>'+cellInp(s.id,'level',s.level,'text',64)+'</td>'
       +'<td>'+cellInp(s.id,'notes',s.notes,'text',120)+'</td>'
+      +'<td>'+acc+'</td>'
+      +'<td style="cursor:pointer;" onclick="gvPay(\''+s.id+'\')">'+amt+'</td>'
       +'<td style="white-space:nowrap;">'+((s.gphone||s.phone)?'<button class="mini w" onclick="waGuardian(\''+s.id+'\')">واتساب</button>':'')+' <button class="del" onclick="delStudent(\''+s.id+'\')">✕</button></td>'
       +'</tr>';
   }).join('');
-  const head='<tr><th>باركود</th><th class="nm">اسم الطالب</th><th>الحضور</th><th>الدفع</th><th>وقت الدخول</th><th>المبلغ</th><th>رقم الطالب</th><th>ولي الأمر</th><th>المدرسة</th><th>رقم المدرسة</th><th>حالة الطالب</th><th>الواجب</th><th>امتحان أول</th><th>امتحان تاني</th><th>تسميع</th><th>تسميع أسبوعي</th><th>تفاعل</th><th>الغياب</th><th>المستوى</th><th>ملاحظات</th><th></th></tr>';
+  const head='<tr><th>باركود</th><th class="nm">اسم الطالب</th><th>رقم الطالب</th><th>ولي الأمر</th><th>رقم المدرسة</th><th>حالة الطالب</th><th>المدرسة</th><th>وقت الدخول</th><th>الواجب</th><th>الحضور</th><th>امتحان أول</th><th>امتحان تاني</th><th>تسميع</th><th>تسميع أسبوعي</th><th>تفاعل</th><th>الغياب</th><th>المستوى</th><th>ملاحظات</th><th>حالة الحساب</th><th>المبلغ</th><th></th></tr>';
   const wrap=document.getElementById('gvTable'),sc=document.getElementById('gvWrap');
   const sl=sc?sc.scrollLeft:0;
   if(!list.length)wrap.innerHTML='<div class="empty">مفيش طلاب في المجموعة دي لسه.</div>';
@@ -11250,9 +11418,16 @@ function doPrint(title,meta,html){
   const a=document.getElementById('printArea');
   a.innerHTML='<h2>'+esc(title)+'</h2><div class="pmeta">'+esc(meta||'')+' · طُبع: '+new Date().toLocaleDateString('ar-EG')+'</div>'+html;
   document.body.classList.add('printing');
-  const done=()=>{document.body.classList.remove('printing');a.innerHTML='';window.removeEventListener('afterprint',done);};
+  const done=()=>{window.removeEventListener('afterprint',done);setTimeout(function(){document.body.classList.remove('printing');a.innerHTML='';},1200);};
   window.addEventListener('afterprint',done);
-  setTimeout(()=>window.print(),50);
+  let fired=false;
+  const fire=()=>{if(fired)return;fired=true;try{window.print();}catch(e){}};
+  const imgs=[].slice.call(a.querySelectorAll('img'));
+  if(!imgs.length){setTimeout(fire,80);return;}
+  let left=imgs.length;
+  const tick=()=>{left--;if(left<=0)setTimeout(fire,80);};
+  imgs.forEach(function(im){if(im.complete)tick();else{im.addEventListener('load',tick);im.addEventListener('error',tick);}});
+  setTimeout(fire,2000);
 }
 function attTable(dateStr){
   const rec=att[dateStr]||{};
@@ -11362,7 +11537,33 @@ if ('serviceWorker' in navigator) {
 /* ---- Print barcodes ---- */
 var _qrCur=null;
 function qrSvg(id,cell){const q=qrcode(0,'M');q.addData('HUDUR:'+id);q.make();return q.createSvgTag({cellSize:cell||6,margin:2,scalable:true});}
-function qrCard(s){return '<div class="qcard">'+qrSvg(s.id)+'<div class="qn">'+esc(s.name)+'</div><div class="qg">'+esc(groupName(s.groupId))+'</div><div class="qc">HUDUR:'+esc(s.id)+'</div></div>';}
+function qrPng(id,px){
+  const q=qrcode(0,'M');q.addData('HUDUR:'+id);q.make();
+  const n=q.getModuleCount(),margin=2;
+  const cell=Math.max(4,Math.ceil((px||320)/(n+margin*2)));
+  const size=(n+margin*2)*cell;
+  const cv=document.createElement('canvas');cv.width=size;cv.height=size;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);
+  ctx.fillStyle='#000';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(q.isDark(r,c))ctx.fillRect((c+margin)*cell,(r+margin)*cell,cell,cell);}
+  return cv.toDataURL('image/png');
+}
+const QRPIC={};
+function qrPic(id){if(!QRPIC[id])QRPIC[id]=qrPng(id,360);return QRPIC[id];}
+function qrCard(s){return '<div class="qcard"><img class="qimg" src="'+qrPic(s.id)+'" width="150" height="150" alt="باركود '+esc(s.name)+'"><div class="qn">'+esc(s.name)+'</div><div class="qg">'+esc(groupName(s.groupId))+'</div><div class="qc">HUDUR:'+esc(s.id)+'</div></div>';}
+function qrCopies(){const el=document.getElementById('qrCopies');let n=parseInt(el&&el.value,10);if(!n||n<1)n=1;if(n>20)n=20;return n;}
+function qrCardsFor(list){const n=qrCopies(),out=[];list.forEach(function(s){for(let i=0;i<n;i++)out.push(qrCard(s));});return out;}
+function qrPrintHTML(list){
+  const cards=qrCardsFor(list);
+  let rows='';
+  for(let i=0;i<cards.length;i+=3){
+    const three=cards.slice(i,i+3);
+    while(three.length<3)three.push('');
+    rows+='<tr>'+three.map(function(c){return '<td>'+(c||'')+'</td>';}).join('')+'</tr>';
+  }
+  return '<table class="qtable">'+rows+'</table>';
+}
 function fillQRGroups(){
   const el=document.getElementById('qrPrintGroup');if(!el)return;
   const cur=el.value;
@@ -11384,12 +11585,14 @@ function qrSheetFilter(){
   qrSheetList=students.filter(x=>!v||x.groupId===v);renderQRSheet();
 }
 function renderQRSheet(){
-  document.getElementById('qrSheetBody').innerHTML='<div class="qgrid">'+qrSheetList.map(qrCard).join('')+'</div>';
+  const cards=qrCardsFor(qrSheetList);
+  document.getElementById('qrSheetBody').innerHTML='<div class="qgrid">'+cards.join('')+'</div>';
 }
 function closeQRSheet(){document.getElementById('qrSheet').classList.add('hidden');}
 function printQRSheet(){
   if(!qrSheetList.length){toast('مفيش طلاب للطباعة');return;}
-  doPrint('باركود الطلاب','· '+qrSheetList.length+' طالب','<div class="qgrid">'+qrSheetList.map(qrCard).join('')+'</div>');
+  const n=qrCopies();
+  doPrint('باركود الطلاب','· '+qrSheetList.length+' طالب'+(n>1?' · '+n+' نسخة لكل طالب':''),qrPrintHTML(qrSheetList));
 }
 function printAllQR(){showQRSheet();return;
   fillQRGroups();
