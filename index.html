@@ -100,6 +100,11 @@
   .stats.s4 .stat{padding:8px 4px;}
   .stats.s4 .stat b{font-size:17px;}
   .stats.s4 .stat span{font-size:10.5px;}
+  .stat.tappable{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .stat.tappable:active{transform:scale(.97);}
+  .stat .taphint{position:absolute;top:4px;left:6px;font-size:8.5px;font-style:normal;color:var(--muted);opacity:.75;}
+  .chip-part{background:#fef3c7;color:#92400e;}
+  .chip-excused{background:#fef3c7;color:#92400e;}
   .gv-head{display:flex;align-items:center;gap:8px;}
   .gv-back{background:var(--soft);color:var(--ink);font-weight:700;font-size:13px;padding:8px 12px;border-radius:10px;flex:none;}
   .gv-title{font-size:16px;font-weight:700;}
@@ -176,6 +181,7 @@
     <div id="storageWarn" class="card hidden" style="border:1.5px solid var(--red);"></div>
     <div id="backupBanner" class="card hidden" style="border:1.5px solid #e0a800;"></div>
     <div id="monthBanner" class="card hidden" style="border:1.5px solid var(--blue);"></div>
+    <div id="todayCard" class="card"></div>
     <button class="fab" onclick="openScanner()">📷 مسح باركود (حضور / انصراف)</button>
     <button class="fab green" onclick="openManual()">✍️ تسجيل حضور يدوي (من غير باركود)</button>
     <div class="card">
@@ -288,8 +294,8 @@
     <div class="stats s4">
       <div class="stat g"><b id="mnIn">0</b><span>حاضر</span></div>
       <div class="stat b"><b id="mnOut">0</b><span>انصرف</span></div>
-      <div class="stat r"><b id="mnAbs">0</b><span>غائب</span></div>
-      <div class="stat"><b id="mnLeft">0</b><span>لسه</span></div>
+      <div class="stat r tappable" onclick="openUnmarked()" title="دوس تشوف اللي لسه مااتسجلوش"><b id="mnAbs">0</b><span>غائب</span><i class="taphint">دوس</i></div>
+      <div class="stat tappable" onclick="openUnmarked()" title="دوس تشوف اللي لسه مااتسجلوش"><b id="mnLeft">0</b><span>لسه</span><i class="taphint">دوس</i></div>
     </div>
     <div class="card">
       <button class="btn-primary" style="width:100%;margin-bottom:8px;" onclick="openScanner()">📷 مسح باركود (حضور / انصراف)</button>
@@ -314,6 +320,39 @@
       <div class="fee-note">الغياب هنا للمجموعة المختارة في تاريخ النهاردة بس.</div>
     </div>
   </section>
+
+  <div id="payModal" class="modal hidden" onclick="if(event.target===this)closePayModal()">
+    <div class="box" style="max-width:340px;text-align:right;">
+      <h3 id="payTitle" style="margin-top:0;">💵 الدفع</h3>
+      <div class="fee-note" id="paySub"></div>
+      <label style="font-size:13px;">الاشتراك المطلوب (ج)<input type="number" id="payFee" inputmode="numeric" oninput="payLeftCalc()"></label>
+      <label style="font-size:13px;margin-top:8px;">المبلغ المدفوع (ج)<input type="number" id="payAmt" inputmode="numeric" oninput="payLeftCalc()"></label>
+      <div class="fee-note" id="payLeft"></div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn-primary" onclick="savePayModal()">حفظ</button>
+        <button class="btn-ghost" onclick="closePayModal()">إلغاء</button>
+      </div>
+      <button class="btn-ghost" style="width:100%;margin-top:8px;color:var(--red);" onclick="clearPayModal()">🗑 شيل الدفع</button>
+    </div>
+  </div>
+
+  <div id="mnUnmarked" class="hidden" style="position:fixed;inset:0;background:var(--card);z-index:62;overflow:auto;padding:12px;direction:rtl;">
+    <div style="position:sticky;top:0;background:var(--card);padding:6px 0 10px;z-index:2;">
+      <div class="gv-head">
+        <button class="gv-back" onclick="closeUnmarked()">→ رجوع</button>
+        <div style="flex:1;min-width:0;">
+          <div class="gv-title">👥 لسه مااتسجلوش (<span id="mnUnmarkedCount">0</span>)</div>
+          <div class="gv-sub" id="mnUnmarkedSub">الطلاب اللي لسه مااتسجللهمش حضور ولا غياب في الحصة دي.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <button class="btn-primary" style="flex:1;" onclick="mnUnmarkedAllAbsent()">🚫 علّم الكل غائب</button>
+        <button class="btn-ghost" style="flex:1;" onclick="closeUnmarked()">إغلاق</button>
+      </div>
+    </div>
+    <div id="mnUnmarkedList"></div>
+    <div class="fee-note" style="margin-top:8px;">كل واحد هنا لسه من غير تسجيل. دوس 📞 تتصل بولي الأمر، 📲 تبعته واتساب، أو 🚫 تسجّله غائب — والعدّادات بتتحدّث لوحدها.</div>
+  </div>
 
   <section id="tab-sessions" class="hidden">
     <div class="card">
@@ -421,6 +460,8 @@
     <div class="card">
       <h3 class="sec">✉️ رسالة الدفع (القالب)</h3>
       <textarea id="waPayTemplate" rows="3"></textarea>
+      <label style="font-size:12px;color:var(--muted);">رسالة الغياب المتكرر ({name} و {n} و {date})</label>
+      <textarea id="waStreakTemplate" rows="3"></textarea>
       <div class="fee-note">{name} اسم الطالب، {month} اسم الشهر، {amount} المبلغ.</div>
       <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="savePayTemplate()">حفظ قالب الدفع</button>
     </div>
@@ -458,6 +499,7 @@
       <div class="row" style="margin-top:10px;">
         <button class="btn-ghost" onclick="copyUnpaidMonth()">📋 قايمة اللي مدفعوش</button>
         <button class="btn-primary" onclick="printMonth()">🖨️ طباعة الشهر</button>
+        <button class="btn-ghost" onclick="monthImage()">📤 صورة الملخص</button>
       </div>
       <div class="fee-note">الحضور والغياب هنا للشهر المختار بس — أول كل شهر الحضور بيبدأ من جديد والشهر اللي فات بيفضل محفوظ. دوس على اسم الطالب يفتح تقريره.</div>
     </div>
@@ -489,6 +531,15 @@
       <div class="fee-note">تقرير صفحة واحدة لشهر واحد: نسبة الحضور، تواريخ الغياب، وحالة الدفع — ينفع تطبعه أو تحفظه PDF وتبعته لولي الأمر.</div>
       <div id="reportBox" style="margin-top:10px;"></div>
       <button class="btn-ghost" style="width:100%;margin-top:8px;" onclick="printReport()">🖨️ طباعة التقرير</button>
+    </div>
+    <div class="card">
+      <h3 class="sec">🖨️ تقرير المجموعة الشهري</h3>
+      <div class="row">
+        <select id="grpReportGroup" onfocus="fillGroupSelect(this,this.value)"></select>
+        <input type="month" id="grpReportMonth">
+      </div>
+      <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="printGroupMonth()">🖨️ صفحة واحدة للمجموعة</button>
+      <div class="fee-note">كل طلاب المجموعة في صفحة واحدة: الحضور والغياب والنسبة وحالة الدفع والباقي — تنفع تعلقها أو تبعتها.</div>
     </div>
     <div class="card">
       <h3 class="sec">⏱ ملخص التأخير (كل الطلاب)</h3>
@@ -10726,7 +10777,9 @@ students.forEach(s=>{s.phone=s.phone||'';s.gphone=s.gphone||'';s.groupId=s.group
 groups.forEach((g,i)=>{g.code=g.code||String(i+1);g.teacher=g.teacher||'';g.grade=g.grade||'';g.system=g.system||'شهري';});
 if(typeof settings.waTemplate!=='string'||!settings.waTemplate.trim())settings.waTemplate=DEFAULT_TEMPLATE;
 if(typeof settings.waPayTemplate!=='string'||!settings.waPayTemplate.trim())settings.waPayTemplate='';
+if(typeof settings.waStreakTemplate!=='string')settings.waStreakTemplate='';
 let todayFilter='',payFilter='',followFilter='';
+let payModalId='';
 
 function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
 function save(){
@@ -10918,7 +10971,7 @@ function renderManual(){
       +'<button class="'+(val==='out'?'on-out':'')+'" onclick="mnSet(\''+s.id+'\',\'out\')">انصرف</button>'
       +'<button class="'+(val==='absent'?'on-abs':'')+'" onclick="mnSet(\''+s.id+'\',\'absent\')">غائب</button>'
       +'</div>'
-      +'<button class="mn-time" onclick="openTimeEdit(\''+s.id+'\')" title="تعديل الوقت">⏱</button>'
+      +'<button class="mn-time'+(val==='absent'&&r&&r.excused?' excused':'')+'" onclick="'+(val==='absent'?'mnExcuse(\''+s.id+'\')':'openTimeEdit(\''+s.id+'\')')+'" title="'+(val==='absent'?'غياب بعذر':'تعديل الوقت')+'">'+(val==='absent'?'📝':'⏱')+'</button>'
       +'</div>';
   }).join('');
   const box2=document.getElementById('mnList');
@@ -10939,17 +10992,74 @@ function renderManual(){
       +'<div class="actions">'+((s.gphone||s.phone)?'<button class="mini w" onclick="waGuardian(\''+s.id+'\')">📲 واتساب</button>':'<button class="mini o" onclick="openEdit(\''+s.id+'\')">✏️ ضيف الرقم</button>')+'</div></div>';
   }).join(''):'<div class="empty">مفيش غياب في المجموعة دي النهاردة 🎉</div>';
 }
+function mnExcuse(sid){
+  const rec=dayRec(todayKey());const r=rec[sid];
+  if(!r||!r.absent){toast('سجّله غائب الأول');return;}
+  r.excused=!r.excused;
+  save();mnRefresh();
+  toast(r.excused?'📝 غياب بعذر':'غياب من غير عذر');
+}
+function mnRefresh(){
+  renderManual();renderToday();
+  const el=document.getElementById('mnUnmarked');
+  if(el&&!el.classList.contains('hidden'))renderUnmarked();
+}
+function mnUnmarkedList(){
+  const rec=dayRec(todayKey());
+  return mnFiltered().filter(function(s){return !mnVal(rec[s.id]);});
+}
+function openUnmarked(){
+  const el=document.getElementById('mnUnmarked');
+  if(!el)return;
+  el.classList.remove('hidden');
+  renderUnmarked();
+}
+function closeUnmarked(){
+  const el=document.getElementById('mnUnmarked');
+  if(el)el.classList.add('hidden');
+}
+function mnUnmarkedPhone(s){return (s.gphone||s.phone||'');}
+function renderUnmarked(){
+  const box=document.getElementById('mnUnmarkedList');if(!box)return;
+  const all=mnFiltered(),list=mnUnmarkedList();
+  const cnt=document.getElementById('mnUnmarkedCount');if(cnt)cnt.textContent=list.length;
+  const sub=document.getElementById('mnUnmarkedSub');
+  if(sub)sub.textContent=(mnGroup?(groupName(mnGroup)||'المجموعة'):'كل الطلاب')+' · النهاردة '+todayKey();
+  if(!list.length){box.innerHTML='<div class="empty">كل الطلاب اتسجلوا في الحصة دي 👍</div>';return;}
+  box.innerHTML=list.map(function(s){
+    const ph=mnUnmarkedPhone(s);
+    return '<div class="student"><div class="avatar">'+esc((s.name||'؟').charAt(0))+'</div>'
+      +'<div class="s-info"><div class="s-name">'+esc(s.name)+'</div>'
+      +'<div class="s-meta">'+esc(groupName(s.groupId)||'بدون مجموعة')+(ph?' · ولي الأمر: '+fmtPhone(ph):' · مفيش رقم ولي أمر')+'</div></div>'
+      +'<div class="actions">'
+      +(ph?'<a class="mini g" style="text-decoration:none;" href="tel:'+esc(ph)+'">📞 اتصل</a>':'')
+      +(ph?'<button class="mini w" onclick="waGuardian(\''+s.id+'\')">📲 واتساب</button>':'<button class="mini o" onclick="openEdit(\''+s.id+'\')">✏️ ضيف الرقم</button>')
+      +'<button class="mini r" onclick="mnSet(\''+s.id+'\',\'absent\')">🚫 غائب</button>'
+      +'</div></div>';
+  }).join('');
+}
+function mnUnmarkedAllAbsent(){
+  const list=mnUnmarkedList();
+  if(!list.length){toast('مفيش حد لسه');return;}
+  const rec=dayRec(todayKey());
+  list.forEach(function(s){
+    if(!rec[s.id])rec[s.id]={in:null,out:null,absent:false,g:s.groupId};
+    const r=rec[s.id];r.absent=true;r.in=null;r.out=null;
+  });
+  save();mnRefresh();renderUnmarked();
+  toast('🚫 اتسجل غياب '+list.length+' طالب');
+}
 function mnSet(sid,val){
   const s=students.find(function(x){return x.id===sid;});if(!s)return;
   const rec=dayRec(todayKey());
   const cur=rec[sid];
-  if(mnVal(cur)===val){delete rec[sid];save();renderManual();renderToday();toast('اتشال تسجيل '+s.name);return;}
+  if(mnVal(cur)===val){delete rec[sid];save();mnRefresh();toast('اتشال تسجيل '+s.name);return;}
   if(!rec[sid])rec[sid]={in:null,out:null,absent:false,g:s.groupId};
   const r=rec[sid];
   if(val==='in'){r.absent=false;r.out=null;if(!r.in)r.in=nowTime();}
   else if(val==='out'){r.absent=false;if(!r.in)r.in=nowTime();r.out=nowTime();}
   else{r.absent=true;r.in=null;r.out=null;}
-  save();renderManual();renderToday();
+  save();mnRefresh();
   toast(val==='in'?('✅ حاضر: '+s.name):(val==='out'?('👋 انصرف: '+s.name):('🚫 غائب: '+s.name)));
 }
 let mnBulkUndo=null;
@@ -10965,7 +11075,7 @@ function mnAllPresent(){
     const r=rec[s.id];r.absent=false;r.out=null;if(!r.in)r.in=bulkInTime(s);
   });
   mnBulkUndo={date:todayKey(),prev:prev};
-  save();renderManual();renderToday();
+  save();mnRefresh();
   const bar=document.getElementById('mnUndoBar');
   if(bar){bar.classList.remove('hidden');const tx=document.getElementById('mnUndoText');if(tx)tx.textContent='✅ اتسجل حضور '+list.length+' طالب من أول الحصة';}
   toast('✅ اتسجل حضور '+list.length+' طالب');
@@ -10976,7 +11086,7 @@ function mnUndoBulk(){
   Object.keys(mnBulkUndo.prev).forEach(function(sid){const p=mnBulkUndo.prev[sid];if(p)rec[sid]=p;else delete rec[sid];});
   mnBulkUndo=null;
   const bar=document.getElementById('mnUndoBar');if(bar)bar.classList.add('hidden');
-  save();renderManual();renderToday();toast('ترجع زي ما كانت');
+  save();mnRefresh();toast('ترجع زي ما كانت');
 }
 function mnClearDay(){
   const list=mnFiltered();
@@ -10984,7 +11094,7 @@ function mnClearDay(){
   if(!confirm('تصفير تسجيل اليوم لـ '+list.length+' طالب؟ الحضور والغياب النهاردة هيتشالوا.'))return;
   const rec=dayRec(todayKey());
   list.forEach(function(s){delete rec[s.id];});
-  save();renderManual();renderToday();toast('اتصفّر تسجيل اليوم');
+  save();mnRefresh();toast('اتصفّر تسجيل اليوم');
 }
 function openTimeEdit(sid,mode){
   const s=students.find(function(x){return x.id===sid;});if(!s)return;
@@ -11016,7 +11126,7 @@ function saveTimeEdit(){
   const rec=dayRec(todayKey());
   if(!rec[sid])rec[sid]={in:null,out:null,absent:false,g:s.groupId};
   const r=rec[sid];r.absent=false;r.in=tin;r.out=tout||null;
-  save();closeTime();renderManual();renderToday();toast('اتعدل الوقت ✅');
+  save();closeTime();mnRefresh();toast('اتعدل الوقت ✅');
 }
 function delGroup(id){
   if(!confirm('حذف المجموعة؟ الطلاب اللي فيها هيبقوا "بدون مجموعة" وبياناتهم هتفضل.'))return;
@@ -11354,12 +11464,28 @@ function scanMark(id){
 function mkTag(r){return (r&&r.makeup)?' <span class="chip" style="background:#fff3cd;color:#8a6d00">🔁 تعويض'+(r.g?' ('+esc(groupName(r.g))+')':'')+'</span>':'';}
 function statusChip(r){
   if(!r)return '<span class="chip chip-none">لم يسجل</span>';
-  if(r.absent)return '<span class="chip chip-absent">غائب</span>';
+  if(r.absent)return '<span class="chip '+(r.excused?'chip-excused':'chip-absent')+'">'+(r.excused?'غائب بعذر':'غائب')+'</span>';
   if(r.out)return '<span class="chip chip-out">انصرف '+esc(r.out)+'</span>'+mkTag(r);
   if(r.in)return '<span class="chip chip-in">حاضر '+esc(r.in)+'</span>'+mkTag(r);
   return '<span class="chip chip-none">لم يسجل</span>';
 }
+function renderTodayCard(){
+  const box=document.getElementById('todayCard');if(!box)return;
+  const d=new Date().getDay();
+  const today=groups.filter(function(g){return Array.isArray(g.days)&&g.days.indexOf(d)>-1;});
+  if(!today.length){
+    let next=null;
+    for(let i=1;i<=7;i++){const dd=(d+i)%7;const gs=groups.filter(function(x){return Array.isArray(x.days)&&x.days.indexOf(dd)>-1;});if(gs.length){next={dd:dd,gs:gs};break;}}
+    box.innerHTML='<h3 class="sec">📅 حصة النهاردة</h3><div class="fee-note">مفيش حصة النهاردة.'+(next?(' أقرب حصة '+DAYN[next.dd]+' — '+esc(next.gs.map(function(g){return g.name;}).join(' · '))):' ضيف مواعيد المجموعات عشان تظهر هنا.')+'</div>';
+    return;
+  }
+  box.innerHTML='<h3 class="sec">📅 حصة النهاردة</h3>'+today.map(function(g){
+    const n=students.filter(function(s){return s.groupId===g.id;}).length;
+    return '<div class="student" style="margin-top:6px;"><div class="s-info"><div class="s-name">'+esc(g.name)+'</div><div class="s-meta">'+esc(schedText(g))+' · '+n+' طالب</div></div><div class="actions"><button class="mini g" onclick="openManual(\''+g.id+'\')">▶️ ابدأ الحصة</button></div></div>';
+  }).join('');
+}
 function renderToday(){
+  renderTodayCard();
   const q=(document.getElementById('todaySearch').value||'').trim();
   const key=todayKey(),rec=att[key]||{};
   document.getElementById('todayGroups').innerHTML=chipsHTML(todayFilter,'today');
@@ -11697,7 +11823,35 @@ function saveSettings(){
   settings.defaultFee=document.getElementById('defaultFee').value.trim();
   save();renderPay();renderFollow();toast('اتحفظ الاشتراك العام');
 }
-function feeOf(s,m){const r=(pay[m]||{})[s.id];if(r&&r.amount!=null&&r.amount!=='')return r.amount;if(s.fee)return s.fee;const g=groups.find(x=>x.id===s.groupId);if(g&&g.fee)return g.fee;return settings.defaultFee||'';}
+function payRec(m,sid){return (pay[m]||{})[sid]||null;}
+function paidAmt(m,sid){const r=payRec(m,sid);return r&&r.paid?(parseFloat(r.amount)||0):0;}
+function feeOf(s,m){
+  const r=(pay[m]||{})[s.id];
+  if(r&&r.fee!=null&&r.fee!=='')return String(r.fee);
+  if(s.fee)return s.fee;
+  const g=groups.find(x=>x.id===s.groupId);if(g&&g.fee)return g.fee;
+  if(settings.defaultFee)return settings.defaultFee;
+  if(r&&r.amount!=null&&r.amount!=='')return r.amount;
+  return '';
+}
+function dueAmt(m,sid){
+  const s=students.find(function(x){return x.id===sid;});if(!s)return 0;
+  const f=parseFloat(feeOf(s,m));
+  if(!f||isNaN(f))return 0;
+  return Math.max(0,Math.round(f-paidAmt(m,sid)));
+}
+function isFullyPaid(m,sid){
+  const r=payRec(m,sid);if(!r||!r.paid)return false;
+  const s=students.find(function(x){return x.id===sid;});
+  const f=s?parseFloat(feeOf(s,m)):0;
+  if(!f||isNaN(f))return true;
+  return paidAmt(m,sid)>=f;
+}
+function payState(m,sid){
+  const r=payRec(m,sid);
+  if(!r||!r.paid)return 'unpaid';
+  return isFullyPaid(m,sid)?'full':'part';
+}
 function askAmount(id,m){
   const s=students.find(x=>x.id===id);
   const _cur=(pay[m]||{})[id];
@@ -11800,6 +11954,8 @@ function renderFollow(){
   document.getElementById('waTemplate').value=settings.waTemplate||DEFAULT_TEMPLATE;
   const pt=document.getElementById('waPayTemplate');
   if(pt)pt.value=settings.waPayTemplate||DEFAULT_PAY_TEMPLATE;
+  const stq=document.getElementById('waStreakTemplate');
+  if(stq)stq.value=settings.waStreakTemplate||DEFAULT_STREAK_TEMPLATE;
   try{renderRisk();}catch(e){}
 }
 function saveTemplate(){
@@ -11881,7 +12037,7 @@ function mergeRemote(remote){
   (remote.sessions||[]).forEach(function(rs){if(!sessions.some(function(x){return x.id===rs.id;})){sessions.push(rs);changed=true;}});
   Object.keys(remote.satt||{}).forEach(function(k){if(!satt[k]){satt[k]=remote.satt[k];changed=true;}});
   const rs=remote.settings||{};
-  ['defaultFee','waTemplate','waPayTemplate'].forEach(function(k){
+  ['defaultFee','waTemplate','waPayTemplate','waStreakTemplate'].forEach(function(k){
     if(rs[k]&&!settings[k]){settings[k]=rs[k];changed=true;}
   });
   return changed;
@@ -11958,7 +12114,7 @@ function renderSyncCard(){
 /* ---- رسايل الدفع + تقرير الشهر + طلاب محتاجين متابعة + غياب بالأرقام ---- */
 const DEFAULT_PAY_TEMPLATE='السلام عليكم، فاضل اشتراك {name} لشهر {month}: {amount} جنيه. برجاء السداد في أقرب وقت. شكرًا لحضرتك.';
 function payMsg(s,m){
-  const fee=feeOf(s,m)||'';
+  const due=dueAmt(m,s.id),fee=due?String(due):(feeOf(s,m)||'');
   const t=(settings&&settings.waPayTemplate&&settings.waPayTemplate.trim())?settings.waPayTemplate:DEFAULT_PAY_TEMPLATE;
   return t.split('{name}').join(s.name).split('{month}').join(monthName(m)).split('{amount}').join(String(fee));
 }
@@ -11966,6 +12122,21 @@ function waPayURL(s,m){
   const num=normPhone(s.gphone||s.phone);
   if(!num)return '';
   return 'https://wa.me/'+num+'?text='+encodeURIComponent(payMsg(s,m));
+}
+const DEFAULT_STREAK_TEMPLATE='السلام عليكم، نحيط سيادتكم علمًا بأن {name} غاب {n} حصص ورا بعض (آخرها {date}). برجاء المتابعة، وشكرًا.';
+function lastAbsenceDate(sid){
+  const days=Object.keys(att).filter(function(d){const r=(att[d]||{})[sid];return r&&r.absent;}).sort();
+  return days.length?days[days.length-1]:'';
+}
+function waStreak(id){
+  const s=students.find(function(x){return x.id===id;});if(!s)return;
+  const n=sessStreak(id)||absenceTotal(id);
+  const last=lastAbsenceDate(id);
+  const t=(settings&&settings.waStreakTemplate&&settings.waStreakTemplate.trim())?settings.waStreakTemplate:DEFAULT_STREAK_TEMPLATE;
+  const msg=t.split('{name}').join(s.name).split('{n}').join(String(n)).split('{date}').join(last||'');
+  const num=normPhone(s.gphone||s.phone);
+  if(!num){toast('مفيش رقم ولي أمر للطالب ده — ضيفه من ✏️');return;}
+  window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');
 }
 function waPay(sid){
   const m=monthSel||monthKey();
@@ -11975,42 +12146,74 @@ function waPay(sid){
   window.open(u,'_blank');
 }
 function copyPayReminders(){
-  const m=monthSel||monthKey(),rec=pay[m]||{};
-  const list=students.filter(inMonthGroup).filter(function(s){return !(rec[s.id]&&rec[s.id].paid);});
+  const m=monthSel||monthKey();
+  const list=students.filter(inMonthGroup).filter(function(s){return !isFullyPaid(m,s.id);});
   if(!list.length){toast('كل الطلاب دفعوا الشهر ده 🎉');return;}
   copyText(list.map(function(s){return payMsg(s,m);}).join('\n\n'));
 }
 function savePayTemplate(){
   const t=document.getElementById('waPayTemplate').value.trim();
   if(!t){toast('القالب مينفعش يبقى فاضي');return;}
-  settings.waPayTemplate=t;save();toast('اتحفظ قالب الدفع ✅');
+  settings.waPayTemplate=t;
+  const sq=document.getElementById('waStreakTemplate');
+  if(sq&&sq.value.trim())settings.waStreakTemplate=sq.value.trim();
+  save();toast('اتحفظ قالب الدفع ✅');
 }
 function renderMonthRemind(m){
-  const rec=pay[m]||{};
-  const list=students.filter(inMonthGroup).filter(function(s){return !(rec[s.id]&&rec[s.id].paid);});
+  const list=students.filter(inMonthGroup).filter(function(s){return !isFullyPaid(m,s.id);});
   const cnt=document.getElementById('monthRemindCount');
   if(cnt)cnt.textContent=list.length;
   const box=document.getElementById('monthRemind');if(!box)return;
   if(!list.length){box.innerHTML='<div class="empty">كل الطلاب دفعوا الشهر ده 🎉</div>';return;}
   box.innerHTML=list.map(function(s){
-    const fee=feeOf(s,m);
+    const fee=feeOf(s,m),due=dueAmt(m,s.id),st=payState(m,s.id);
     return '<div class="student"><div class="avatar">'+esc((s.name||'؟').charAt(0))+'</div>'
-      +'<div class="s-info"><div class="s-name">'+esc(s.name)+'</div><div class="s-meta">'+esc(groupName(s.groupId))+(fee?' · '+esc(String(fee))+' ج':'')+(s.gphone?' · '+fmtPhone(s.gphone):' · مفيش رقم')+'</div></div>'
-      +'<div class="actions">'+((s.gphone||s.phone)?'<button class="mini w" onclick="waPay(\''+s.id+'\')">📲 واتساب</button>':'<button class="mini o" onclick="openEdit(\''+s.id+'\')">✏️ ضيف الرقم</button>')+'</div></div>';
+      +'<div class="s-info"><div class="s-name">'+esc(s.name)+'</div><div class="s-meta">'+esc(groupName(s.groupId))+(due?' · فاضل '+esc(String(due))+' ج':(fee?' · '+esc(String(fee))+' ج':''))+(st==='part'?' · دفع جزء':'')+(s.gphone?' · '+fmtPhone(s.gphone):' · مفيش رقم')+'</div></div>'
+      +'<div class="actions">'
+      +'<button class="mini g" onclick="openPayModal(\''+s.id+'\')">💵 دفع</button>'
+      +((s.gphone||s.phone)?'<button class="mini w" onclick="waPay(\''+s.id+'\')">📲 واتساب</button>':'<button class="mini o" onclick="openEdit(\''+s.id+'\')">✏️ ضيف الرقم</button>')
+      +'</div></div>';
   }).join('');
 }
 function monthReportHTML(sid,m){
   const s=students.find(function(x){return x.id===sid;});if(!s)return '';
-  const st=studentMonth(s.id,m),rec=(pay[m]||{})[s.id],paid=!!(rec&&rec.paid);
-  const pct=(st.p+st.a)?Math.round(st.p/(st.p+st.a)*100):0;
-  const fee=feeOf(s,m);
+  const st=studentMonth(s.id,m),rec=payRec(m,s.id),paid=!!(rec&&rec.paid);
+  const pct=attPct(st.p,st.a,st.exc);
+  const fee=feeOf(s,m),pa=paidAmt(m,s.id),du=dueAmt(m,s.id);
+  const payTxt=!paid?('لم يدفع'+(fee?' ('+esc(String(fee))+' ج)':''))
+    :(du?('دفع '+esc(String(pa))+' ج · فاضل '+esc(String(du))+' ج'):('دفع '+esc(String(pa))+' ج'));
   return '<table>'
     +'<tr><th>الطالب</th><td>'+esc(s.name)+'</td><th>المجموعة</th><td>'+esc(groupName(s.groupId))+'</td></tr>'
     +'<tr><th>الشهر</th><td>'+esc(monthName(m))+'</td><th>نسبة الحضور</th><td>'+pct+'%</td></tr>'
-    +'<tr><th>أيام الحضور</th><td>'+st.p+'</td><th>أيام الغياب</th><td>'+st.a+'</td></tr>'
+    +'<tr><th>أيام الحضور</th><td>'+st.p+'</td><th>أيام الغياب</th><td>'+st.a+(st.exc?' (منهم '+st.exc+' بعذر)':'')+'</td></tr>'
     +'<tr><th>تواريخ الغياب</th><td colspan="3">'+(st.abs.length?esc(st.abs.join('، ')):'ولا يوم')+'</td></tr>'
-    +'<tr><th>الاشتراك</th><td>'+(paid?('دفع '+esc(String(rec.amount||''))+' ج'):('لم يدفع'+(fee?' ('+esc(String(fee))+' ج)':'')))+'</td><th>تاريخ الدفع</th><td>'+esc((rec&&rec.date)||'—')+'</td></tr>'
+    +'<tr><th>الاشتراك</th><td>'+payTxt+'</td><th>تاريخ الدفع</th><td>'+esc((rec&&rec.date)||'—')+'</td></tr>'
     +'</table>';
+}
+function groupMonthHTML(gid,m){
+  const list=students.filter(function(s){return gid==='__none'?!s.groupId:s.groupId===gid;});
+  if(!list.length)return '';
+  let pr=0,ab=0,exc=0,paidC=0,partC=0,sum=0,due=0;
+  const rows=list.map(function(s,i){
+    const st=studentMonth(s.id,m);pr+=st.p;ab+=st.a;exc+=st.exc;
+    const stt=payState(m,s.id),pa=paidAmt(m,s.id),du=dueAmt(m,s.id);
+    sum+=pa;due+=du;
+    if(stt==='full')paidC++;else if(stt==='part')partC++;
+    const payTxt=stt==='full'?('دفع '+pa):(stt==='part'?('دفع '+pa+' · فاضل '+du):('مدفعش'+(du?' ('+du+')':'')));
+    return '<tr><td>'+(i+1)+'</td><td>'+esc(s.name)+'</td><td>'+st.p+'</td><td>'+st.a+(st.exc?' ('+st.exc+' عذر)':'')+'</td><td>'+attPct(st.p,st.a,st.exc)+'%</td><td>'+esc(payTxt)+'</td></tr>';
+  }).join('');
+  return '<table><tr><th>#</th><th>الطالب</th><th>حضور</th><th>غياب</th><th>%</th><th>الدفع</th></tr>'+rows
+    +'<tr><th colspan="2">الإجمالي ('+list.length+' طالب)</th><th>'+pr+'</th><th>'+ab+'</th><th>'+attPct(pr,ab,exc)+'%</th><th>دفعوا '+paidC+(partC?' · جزئي '+partC:'')+' · اتحصّل '+sum+' · متبقي '+due+'</th></tr></table>';
+}
+function printGroupMonth(){
+  const sel=document.getElementById('grpReportGroup');
+  const gid=sel?sel.value:'';
+  const mEl=document.getElementById('grpReportMonth');
+  const m=(mEl&&mEl.value)||monthKey();
+  const g=groups.find(function(x){return x.id===gid;});
+  const html=groupMonthHTML(gid,m);
+  if(!html){toast('مفيش طلاب في المجموعة دي');return;}
+  doPrint('تقرير مجموعة — '+(g?g.name:(gid==='__none'?'بدون مجموعة':'كل الطلاب')),'شهر '+monthName(m),html);
 }
 function printStudentMonth(){
   const sel=document.getElementById('reportStudent');
@@ -12048,7 +12251,10 @@ function renderRisk(){
     if(r.streak>=3)bits.push(r.streak+' ورا بعض');
     return '<div class="student"><div class="avatar">'+esc((r.s.name||'؟').charAt(0))+'</div>'
       +'<div class="s-info"><div class="s-name">'+esc(r.s.name)+'</div><div class="s-meta">'+esc(groupName(r.s.groupId))+' · '+esc(bits.join(' · '))+'</div></div>'
-      +'<div class="actions">'+((r.s.gphone||r.s.phone)?'<button class="mini w" onclick="waGuardian(\''+r.s.id+'\')">📲 واتساب</button>':'<button class="mini o" onclick="openEdit(\''+r.s.id+'\')">✏️ ضيف الرقم</button>')+'</div></div>';
+      +'<div class="actions">'
+      +(r.streak>=3?'<button class="mini r" onclick="waStreak(\''+r.s.id+'\')">📲 تنبيه الغياب</button>':'')
+      +((r.s.gphone||r.s.phone)?'<button class="mini w" onclick="waGuardian(\''+r.s.id+'\')">📲 واتساب</button>':'<button class="mini o" onclick="openEdit(\''+r.s.id+'\')">✏️ ضيف الرقم</button>')
+      +'</div></div>';
   }).join('');
 }
 function mnAbsByNums(){
@@ -12074,7 +12280,7 @@ function mnAbsByNums(){
   });
   mnBulkUndo={date:todayKey(),prev:prev};
   if(el)el.value='';
-  save();renderManual();renderToday();
+  save();mnRefresh();
   const bar=document.getElementById('mnUndoBar');
   if(bar){bar.classList.remove('hidden');const tx=document.getElementById('mnUndoText');if(tx)tx.textContent='✅ حاضر '+list.length+' · غائب '+nums.length;}
   toast('✅ حاضر '+list.length+' · غائب '+nums.length);
@@ -12164,18 +12370,22 @@ function monthDays(m){return Object.keys(att).filter(function(k){
 }).sort();}
 function inMonthGroup(s){return monthGroup===''?true:(monthGroup==='__none'?!s.groupId:s.groupId===monthGroup);}
 function studentMonth(sid,m){
-  let p=0,a=0;const abs=[];
-  monthDays(m).forEach(function(d){const r=(att[d]||{})[sid];if(!r)return;if(r.absent){a++;abs.push(String(+d.slice(8)));}else if(r.in||r.out)p++;});
-  return {p:p,a:a,abs:abs};
+  let p=0,a=0,exc=0;const abs=[];
+  monthDays(m).forEach(function(d){const r=(att[d]||{})[sid];if(!r)return;
+    if(r.absent){a++;if(r.excused)exc++;abs.push(String(+d.slice(8))+(r.excused?' (عذر)':''));}
+    else if(r.in||r.out)p++;});
+  return {p:p,a:a,abs:abs,exc:exc};
 }
+function attPct(p,a,exc){const d=p+(a-(exc||0));return d?Math.round(p/d*100):0;}
 function monthTotals(m){
-  const rec=pay[m]||{};let pr=0,ab=0,paidC=0,sum=0,due=0;
+  let pr=0,ab=0,exc=0,paidC=0,partC=0,sum=0,due=0;
   students.forEach(function(s){
-    const st=studentMonth(s.id,m);pr+=st.p;ab+=st.a;
-    const r=rec[s.id];
-    if(r&&r.paid){paidC++;sum+=parseFloat(r.amount)||0;}else{due+=parseFloat(feeOf(s,m))||0;}
+    const st=studentMonth(s.id,m);pr+=st.p;ab+=st.a;exc+=st.exc;
+    sum+=paidAmt(m,s.id);
+    due+=dueAmt(m,s.id);
+    if(isFullyPaid(m,s.id))paidC++;else if(payState(m,s.id)==='part')partC++;
   });
-  return {pr:pr,ab:ab,paidC:paidC,sum:sum,due:due,tot:students.length,days:monthDays(m).length};
+  return {pr:pr,ab:ab,exc:exc,paidC:paidC,partC:partC,sum:sum,due:due,tot:students.length,days:monthDays(m).length};
 }
 function openMonth(m){
   monthSel=m||monthKey();monthGroup='';
@@ -12184,6 +12394,44 @@ function openMonth(m){
 }
 function monthQuickPick(d){monthSel=shiftMonth(monthKey(),d);renderMonth();}
 function monthPickGroup(g){monthGroup=g||'';renderMonth();}
+function payModalSid(){return payModalId;}
+function openPayModal(sid){
+  const m=monthSel||monthKey();
+  const s=students.find(function(x){return x.id===sid;});if(!s)return;
+  payModalId=sid;
+  const r=payRec(m,sid);
+  document.getElementById('payTitle').textContent='💵 '+(s.name||'');
+  document.getElementById('paySub').textContent=groupName(s.groupId)+' · '+monthName(m);
+  document.getElementById('payFee').value=(r&&r.fee!=null&&r.fee!=='')?r.fee:(feeOf(s,m)||'');
+  document.getElementById('payAmt').value=(r&&r.amount!=null)?r.amount:(feeOf(s,m)||'');
+  payLeftCalc();
+  document.getElementById('payModal').classList.remove('hidden');
+}
+function closePayModal(){document.getElementById('payModal').classList.add('hidden');payModalId='';}
+function payLeftCalc(){
+  const f=parseFloat(document.getElementById('payFee').value)||0;
+  const a=parseFloat(document.getElementById('payAmt').value)||0;
+  const el=document.getElementById('payLeft');
+  if(!f){el.textContent='مفيش اشتراك متسجل للطالب ده — اكتب المطلوب لو عايز تحسب الباقي.';return;}
+  const left=Math.max(0,f-a);
+  el.textContent=left?('فاضل '+left+' ج من '+f+' ج'):'دفع كامل ✅';
+}
+function savePayModal(){
+  const m=monthSel||monthKey(),sid=payModalId;
+  const s=students.find(function(x){return x.id===sid;});if(!s){closePayModal();return;}
+  const f=document.getElementById('payFee').value.trim();
+  const a=document.getElementById('payAmt').value.trim();
+  if(!a){toast('اكتب المبلغ المدفوع');return;}
+  monthRec(m)[sid]={paid:true,amount:String(a),fee:String(f||''),date:todayKey()};
+  save();closePayModal();renderMonth();renderPay();renderFollow();renderMonthRemind(monthSel||monthKey());
+  toast(parseFloat(f)>parseFloat(a)?('اتسجل '+a+' ج · فاضل '+(parseFloat(f)-parseFloat(a))+' ج'):'اتسجل الدفع ✅');
+}
+function clearPayModal(){
+  const m=monthSel||monthKey(),sid=payModalId;
+  if(pay[m])delete pay[m][sid];
+  save();closePayModal();renderMonth();renderPay();renderFollow();renderMonthRemind(monthSel||monthKey());
+  toast('اتشال الدفع');
+}
 function monthPay(sid){
   const m=monthSel||monthKey();
   const s=students.find(function(x){return x.id===sid;});if(!s)return;
@@ -12237,17 +12485,22 @@ function renderMonth(){
     const st=studentMonth(s.id,m);pr+=st.p;ab+=st.a;
     const r=rec[s.id],paid=!!(r&&r.paid),fee=feeOf(s,m);
     if(paid){paidC++;sum+=parseFloat(r.amount)||0;}else{due+=parseFloat(fee)||0;}
-    const pct=(st.p+st.a)?Math.round(st.p/(st.p+st.a)*100):0;
-    const payTxt=paid?('دفع '+esc(String(r.amount||''))+' ج'):('مدفعش'+(fee?' '+esc(String(fee))+' ج':''));
+    const pct=attPct(st.p,st.a,st.exc);
+    const stt=payState(m,s.id),dueA=dueAmt(m,s.id),paidA=paidAmt(m,s.id);
+    const payTxt=stt==='full'?('دفع '+esc(String(paidA))+' ج')
+      :stt==='part'?('دفع '+esc(String(paidA))+' · فاضل '+esc(String(dueA))+' ج')
+      :('مدفعش'+(dueA?' '+esc(String(dueA))+' ج':''));
+    const chipCls=stt==='full'?'chip-paid':(stt==='part'?'chip-part':'chip-unpaid');
+    const chipIcon=stt==='full'?IC_OK:(stt==='part'?'◐':IC_NO);
     return '<tr>'
       +'<td class="nm"><b style="cursor:pointer;display:block;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" onclick="openReportFor(\''+s.id+'\')">'+esc(s.name)+'</b>'
       +'<div class="gv-sub">'+esc(groupName(s.groupId))+(st.abs.length?' · غاب: '+esc(st.abs.join('، ')):'')+'</div></td>'
       +'<td><b style="color:var(--green)">'+st.p+'</b></td>'
-      +'<td>'+(st.a?'<b style="color:var(--red)">'+st.a+'</b>':'0')+'</td>'
-      +'<td>'+((st.p+st.a)?pct+'%':'—')+'</td>'
-      +'<td>'+(paid
-        ?'<button class="chip chip-paid paychip" onclick="monthEditPay(\''+s.id+'\')" title="دوس تعدّل المبلغ">'+IC_OK+' '+payTxt+'</button>'
-        :'<button class="chip chip-unpaid paychip" onclick="monthPay(\''+s.id+'\')" title="دوس تسجل الدفع">'+IC_NO+' '+payTxt+'</button>')+'</td>'
+      +'<td>'+(st.a?'<b style="color:var(--red)">'+st.a+'</b>'+(st.exc?'<div class="gv-sub">منهم '+st.exc+' بعذر</div>':''):'0')+'</td>'
+      +'<td>'+((st.p+st.a-st.exc)?pct+'%':'—')+'</td>'
+      +'<td>'+(stt==='unpaid'
+        ?'<button class="chip chip-unpaid paychip" onclick="monthPay(\''+s.id+'\')" title="دوس تسجل الدفع">'+IC_NO+' '+payTxt+'</button>'
+        :'<button class="chip '+chipCls+' paychip" onclick="openPayModal(\''+s.id+'\')" title="دوس تعدّل المبلغ أو تسجل دفعة جزئية">'+chipIcon+' '+payTxt+'</button>')+'</td>'
       +'</tr>';
   }).join('');
   const box=document.getElementById('monthTable');
@@ -12260,10 +12513,72 @@ function renderMonth(){
   document.getElementById('mPct').textContent=((pr+ab)?Math.round(pr/(pr+ab)*100):0)+'%';
   document.getElementById('mDays').textContent=days.length;
   document.getElementById('mPaid').textContent=paidC;
-  document.getElementById('mUnpaid').textContent=list.length-paidC;
+  const partN=list.filter(function(s){return payState(m,s.id)==='part';}).length;
+  const unN=list.filter(function(s){return !isFullyPaid(m,s.id);}).length;
+  document.getElementById('mUnpaid').textContent=unN+(partN?' (منهم '+partN+' دفعوا جزء)':'');
   document.getElementById('mCollected').textContent=sum;
   document.getElementById('mDue').textContent=due;
   try{renderMonthRemind(m);}catch(e){}
+}
+function monthImage(){
+  const m=monthSel||monthKey();
+  const t=monthTotals(m);
+  const g=groups.find(function(x){return x.id===monthGroup;});
+  const title=(g?g.name:(monthGroup==='__none'?'بدون مجموعة':'كل المجموعات'));
+  const abs=students.filter(inMonthGroup).map(function(s){const st=studentMonth(s.id,m);return {n:s.name,a:st.a,exc:st.exc};})
+    .filter(function(x){return x.a>0;}).sort(function(a,b){return b.a-a.a;}).slice(0,5);
+  const W=1080,H=1350;
+  const c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');
+  x.direction='rtl';x.textAlign='right';
+  const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b3d91');bg.addColorStop(1,'#123a75');
+  x.fillStyle=bg;x.fillRect(0,0,W,H);
+  x.fillStyle='#ffffff';
+  x.font='bold 54px Tahoma, Arial, sans-serif';
+  x.fillText('ملخص شهر '+monthName(m),W-70,120);
+  x.font='30px Tahoma, Arial, sans-serif';
+  x.fillStyle='#cfe0ff';
+  x.fillText(title,W-70,180);
+  const cards=[['حضور',String(t.pr)],['غياب',String(t.ab)+(t.exc?' (منهم '+t.exc+' بعذر)':'')],['نسبة الحضور',attPct(t.pr,t.ab,t.exc)+'%'],
+               ['دفعوا',String(t.paidC)],['لسه مدفعوش',String(t.tot-t.paidC)],['اتحصّل',t.sum+' ج'],['متبقي',t.due+' ج']];
+  const cw=(W-140-3*24)/4, ch=150;
+  cards.forEach(function(it,i){
+    const col=i%4,row=Math.floor(i/4);
+    const cx=W-70-(col+1)*cw-col*24, cy=230+row*(ch+24);
+    x.fillStyle='rgba(255,255,255,.12)';
+    if(x.roundRect){x.beginPath();x.roundRect(cx,cy,cw,ch,20);x.fill();}
+    else{x.fillRect(cx,cy,cw,ch);}
+    x.fillStyle='#ffffff';x.font='bold 46px Tahoma, Arial, sans-serif';x.textAlign='center';
+    x.fillText(it[1],cx+cw/2,cy+70);
+    x.fillStyle='#cfe0ff';x.font='24px Tahoma, Arial, sans-serif';
+    x.fillText(it[0],cx+cw/2,cy+112);
+    x.textAlign='right';
+  });
+  let y=230+2*(ch+24)+50;
+  x.fillStyle='#ffffff';x.font='bold 34px Tahoma, Arial, sans-serif';
+  x.fillText('أكتر غياب',W-70,y);
+  y+=46;
+  if(!abs.length){x.font='26px Tahoma, Arial, sans-serif';x.fillStyle='#cfe0ff';x.fillText('مفيش غياب الشهر ده 👍',W-70,y);}
+  abs.forEach(function(a){
+    x.font='28px Tahoma, Arial, sans-serif';x.fillStyle='#ffffff';
+    x.fillText(a.n+(a.exc?' (منهم '+a.exc+' بعذر)':''),W-70,y);
+    x.fillStyle='#ffd166';x.font='bold 28px Tahoma, Arial, sans-serif';x.textAlign='left';
+    x.fillText(String(a.a)+' غياب',70,y);x.textAlign='right';
+    y+=44;
+  });
+  x.fillStyle='rgba(255,255,255,.55)';x.font='22px Tahoma, Arial, sans-serif';
+  x.fillText('حضور وانصراف الطلاب · '+new Date().toLocaleDateString('ar-EG'),W-70,H-60);
+  c.toBlob(function(b){
+    const file=new File([b],'hudur-'+m+'.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],text:'ملخص شهر '+monthName(m)}).catch(function(){});
+      return;
+    }
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hudur-'+m+'.png';
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
+    toast('اتنزلت صورة الملخص 📤');
+  },'image/png');
 }
 function printMonth(){
   const m=monthSel||monthKey(),rec=pay[m]||{};
