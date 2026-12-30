@@ -1,0 +1,72 @@
+name: page-v22b
+on:
+  workflow_dispatch:
+  push:
+permissions:
+  contents: write
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply
+        run: |
+          cat > /tmp/change.b64 <<'B64EOF'
+          ZGlmZiAtLWdpdCBhL2luZGV4Lmh0bWwgYi9pbmRleC5odG1sCmluZGV4IDdlMjBhZWMuLjNiNmJiYmIgMTAwNjQ0Ci0tLSBhL2luZGV4Lmh0bWwKKysrIGIv
+          aW5kZXguaHRtbApAQCAtMTI1MjcsNyArMTI1MjcsOSBAQCBmdW5jdGlvbiBtb250aEltYWdlKCl7CiAgIGNvbnN0IHRpdGxlPShnP2cubmFtZToobW9udGhH
+          cm91cD09PSdfX25vbmUnPyfYqNiv2YjZhiDZhdis2YXZiNi52KknOifZg9mEINin2YTZhdis2YXZiNi52KfYqicpKTsKICAgY29uc3QgYWJzPXN0dWRlbnRz
+          LmZpbHRlcihpbk1vbnRoR3JvdXApLm1hcChmdW5jdGlvbihzKXtjb25zdCBzdD1zdHVkZW50TW9udGgocy5pZCxtKTtyZXR1cm4ge246cy5uYW1lLGE6c3Qu
+          YSxleGM6c3QuZXhjfTt9KQogICAgIC5maWx0ZXIoZnVuY3Rpb24oeCl7cmV0dXJuIHguYT4wO30pLnNvcnQoZnVuY3Rpb24oYSxiKXtyZXR1cm4gYi5hLWEu
+          YTt9KS5zbGljZSgwLDUpOwotICBjb25zdCBXPTEwODAsSD0xMzUwOworICBjb25zdCBXPTEwODA7CisgIGNvbnN0IGNoPTE1MCxjdz0oVy0xNDAtMyoyNCkv
+          NDsKKyAgY29uc3QgSD0yMzArMiooY2grMjQpKyAodC5leGM/NzA6MjApICsgOTAgKyA0NiArIE1hdGgubWF4KDEsYWJzLmxlbmd0aCkqNTIgKyAxNTA7CiAg
+          IGNvbnN0IGM9ZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnY2FudmFzJyk7Yy53aWR0aD1XO2MuaGVpZ2h0PUg7CiAgIGNvbnN0IHg9Yy5nZXRDb250ZXh0KCcy
+          ZCcpOwogICB4LmRpcmVjdGlvbj0ncnRsJzt4LnRleHRBbGlnbj0ncmlnaHQnOwpAQCAtMTI1MzksOSArMTI1NDEsOCBAQCBmdW5jdGlvbiBtb250aEltYWdl
+          KCl7CiAgIHguZm9udD0nMzBweCBUYWhvbWEsIEFyaWFsLCBzYW5zLXNlcmlmJzsKICAgeC5maWxsU3R5bGU9JyNjZmUwZmYnOwogICB4LmZpbGxUZXh0KHRp
+          dGxlLFctNzAsMTgwKTsKLSAgY29uc3QgY2FyZHM9W1sn2K3YttmI2LEnLFN0cmluZyh0LnByKV0sWyfYutmK2KfYqCcsU3RyaW5nKHQuYWIpKyh0LmV4Yz8n
+          ICjZhdmG2YfZhSAnK3QuZXhjKycg2KjYudiw2LEpJzonJyldLFsn2YbYs9io2Kkg2KfZhNit2LbZiNixJyxhdHRQY3QodC5wcix0LmFiLHQuZXhjKSsnJSdd
+          LAotICAgICAgICAgICAgICAgWyfYr9mB2LnZiNinJyxTdHJpbmcodC5wYWlkQyldLFsn2YTYs9mHINmF2K/Zgdi52YjYtCcsU3RyaW5nKHQudG90LXQucGFp
+          ZEMpXSxbJ9in2KrYrdi12ZHZhCcsdC5zdW0rJyDYrCddLFsn2YXYqtio2YLZiicsdC5kdWUrJyDYrCddXTsKLSAgY29uc3QgY3c9KFctMTQwLTMqMjQpLzQs
+          IGNoPTE1MDsKKyAgY29uc3QgY2FyZHM9W1sn2K3YttmI2LEnLFN0cmluZyh0LnByKV0sWyfYutmK2KfYqCcsU3RyaW5nKHQuYWIpXSxbJ9mG2LPYqNipINin
+          2YTYrdi22YjYsScsYXR0UGN0KHQucHIsdC5hYix0LmV4YykrJyUnXSxbJ9iv2YHYudmI2KcnLFN0cmluZyh0LnBhaWRDKV0sCisgICAgICAgICAgICAgICBb
+          J9mE2LPZhyDZhdiv2YHYudmI2LQnLFN0cmluZyh0LnRvdC10LnBhaWRDKV0sWyfYp9iq2K3YtdmR2YQnLHQuc3VtKycg2KwnXSxbJ9mF2KrYqNmC2YonLHQu
+          ZHVlKycg2KwnXSxbJ9in2YTYt9mE2KfYqCcsU3RyaW5nKHQudG90KV1dOwogICBjYXJkcy5mb3JFYWNoKGZ1bmN0aW9uKGl0LGkpewogICAgIGNvbnN0IGNv
+          bD1pJTQscm93PU1hdGguZmxvb3IoaS80KTsKICAgICBjb25zdCBjeD1XLTcwLShjb2wrMSkqY3ctY29sKjI0LCBjeT0yMzArcm93KihjaCsyNCk7CkBAIC0x
+          MjU0OSwyNSArMTI1NTAsMzAgQEAgZnVuY3Rpb24gbW9udGhJbWFnZSgpewogICAgIGlmKHgucm91bmRSZWN0KXt4LmJlZ2luUGF0aCgpO3gucm91bmRSZWN0
+          KGN4LGN5LGN3LGNoLDIwKTt4LmZpbGwoKTt9CiAgICAgZWxzZXt4LmZpbGxSZWN0KGN4LGN5LGN3LGNoKTt9CiAgICAgeC5maWxsU3R5bGU9JyNmZmZmZmYn
+          O3guZm9udD0nYm9sZCA0NnB4IFRhaG9tYSwgQXJpYWwsIHNhbnMtc2VyaWYnO3gudGV4dEFsaWduPSdjZW50ZXInOwotICAgIHguZmlsbFRleHQoaXRbMV0s
+          Y3grY3cvMixjeSs3MCk7Ci0gICAgeC5maWxsU3R5bGU9JyNjZmUwZmYnO3guZm9udD0nMjRweCBUYWhvbWEsIEFyaWFsLCBzYW5zLXNlcmlmJzsKLSAgICB4
+          LmZpbGxUZXh0KGl0WzBdLGN4K2N3LzIsY3krMTEyKTsKKyAgICB4LmZpbGxUZXh0KGl0WzFdLGN4K2N3LzIsY3krNzIpOworICAgIHguZmlsbFN0eWxlPScj
+          Y2ZlMGZmJzt4LmZvbnQ9JzIzcHggVGFob21hLCBBcmlhbCwgc2Fucy1zZXJpZic7CisgICAgeC5maWxsVGV4dChpdFswXSxjeCtjdy8yLGN5KzExNCk7CiAg
+          ICAgeC50ZXh0QWxpZ249J3JpZ2h0JzsKICAgfSk7Ci0gIGxldCB5PTIzMCsyKihjaCsyNCkrNTA7CisgIGxldCB5PTIzMCsyKihjaCsyNCkrMjA7CisgIGlm
+          KHQuZXhjKXsKKyAgICB4LmZpbGxTdHlsZT0nI2ZmZDE2Nic7eC5mb250PSdib2xkIDI2cHggVGFob21hLCBBcmlhbCwgc2Fucy1zZXJpZic7CisgICAgeC5m
+          aWxsVGV4dCgn2YXZhiDYp9mE2LrZitin2Kg6ICcrdC5leGMrJyDYqNi52LDYsSAo2YXYtCDZhdit2LPZiNioINmB2Yog2KfZhNmG2LPYqNipKScsVy03MCx5
+          KzI2KTsKKyAgICB5Kz03MDsKKyAgfQogICB4LmZpbGxTdHlsZT0nI2ZmZmZmZic7eC5mb250PSdib2xkIDM0cHggVGFob21hLCBBcmlhbCwgc2Fucy1zZXJp
+          Zic7Ci0gIHguZmlsbFRleHQoJ9ij2YPYqtixINi62YrYp9ioJyxXLTcwLHkpOwotICB5Kz00NjsKLSAgaWYoIWFicy5sZW5ndGgpe3guZm9udD0nMjZweCBU
+          YWhvbWEsIEFyaWFsLCBzYW5zLXNlcmlmJzt4LmZpbGxTdHlsZT0nI2NmZTBmZic7eC5maWxsVGV4dCgn2YXZgdmK2LQg2LrZitin2Kgg2KfZhNi02YfYsSDY
+          r9mHIPCfkY0nLFctNzAseSk7fQorICB4LmZpbGxUZXh0KCfYo9mD2KrYsSDYutmK2KfYqCcsVy03MCx5KzQwKTsKKyAgeSs9OTA7CisgIGlmKCFhYnMubGVu
+          Z3RoKXt4LmZvbnQ9JzI2cHggVGFob21hLCBBcmlhbCwgc2Fucy1zZXJpZic7eC5maWxsU3R5bGU9JyNjZmUwZmYnO3guZmlsbFRleHQoJ9mF2YHZiti0INi6
+          2YrYp9ioINin2YTYtNmH2LEg2K/ZhyDwn5GNJyxXLTcwLHkpO3krPTUyO30KICAgYWJzLmZvckVhY2goZnVuY3Rpb24oYSl7Ci0gICAgeC5mb250PScyOHB4
+          IFRhaG9tYSwgQXJpYWwsIHNhbnMtc2VyaWYnO3guZmlsbFN0eWxlPScjZmZmZmZmJzsKKyAgICB4LmZvbnQ9JzI4cHggVGFob21hLCBBcmlhbCwgc2Fucy1z
+          ZXJpZic7eC5maWxsU3R5bGU9JyNmZmZmZmYnO3gudGV4dEFsaWduPSdyaWdodCc7CiAgICAgeC5maWxsVGV4dChhLm4rKGEuZXhjPycgKNmF2YbZh9mFICcr
+          YS5leGMrJyDYqNi52LDYsSknOicnKSxXLTcwLHkpOwogICAgIHguZmlsbFN0eWxlPScjZmZkMTY2Jzt4LmZvbnQ9J2JvbGQgMjhweCBUYWhvbWEsIEFyaWFs
+          LCBzYW5zLXNlcmlmJzt4LnRleHRBbGlnbj0nbGVmdCc7CiAgICAgeC5maWxsVGV4dChTdHJpbmcoYS5hKSsnINi62YrYp9ioJyw3MCx5KTt4LnRleHRBbGln
+          bj0ncmlnaHQnOwotICAgIHkrPTQ0OworICAgIHkrPTUyOwogICB9KTsKICAgeC5maWxsU3R5bGU9J3JnYmEoMjU1LDI1NSwyNTUsLjU1KSc7eC5mb250PScy
+          MnB4IFRhaG9tYSwgQXJpYWwsIHNhbnMtc2VyaWYnOwotICB4LmZpbGxUZXh0KCfYrdi22YjYsSDZiNin2YbYtdix2KfZgSDYp9mE2LfZhNin2KggwrcgJytu
+          ZXcgRGF0ZSgpLnRvTG9jYWxlRGF0ZVN0cmluZygnYXItRUcnKSxXLTcwLEgtNjApOworICB4LmZpbGxUZXh0KCfYrdi22YjYsSDZiNin2YbYtdix2KfZgSDY
+          p9mE2LfZhNin2KggwrcgJytuZXcgRGF0ZSgpLnRvTG9jYWxlRGF0ZVN0cmluZygnYXItRUcnKSxXLTcwLEgtNTApOwogICBjLnRvQmxvYihmdW5jdGlvbihi
+          KXsKICAgICBjb25zdCBmaWxlPW5ldyBGaWxlKFtiXSwnaHVkdXItJyttKycucG5nJyx7dHlwZTonaW1hZ2UvcG5nJ30pOwogICAgIGlmKG5hdmlnYXRvci5j
+          YW5TaGFyZSYmbmF2aWdhdG9yLmNhblNoYXJlKHtmaWxlczpbZmlsZV19KSl7CmRpZmYgLS1naXQgYS9zdy5qcyBiL3N3LmpzCmluZGV4IDgxYzE0YTguLmE0
+          MDk5NjUgMTAwNjQ0Ci0tLSBhL3N3LmpzCisrKyBiL3N3LmpzCkBAIC0xLDQgKzEsNCBAQAotY29uc3QgQ0FDSEUgPSAnaHVkdXItdjIwLXNpeCc7Citjb25z
+          dCBDQUNIRSA9ICdodWR1ci12MjEtaW1nJzsKIGNvbnN0IEFTU0VUUyA9IFsnLi8nLCAnLi9pbmRleC5odG1sJywgJy4vbWFuaWZlc3Qud2VibWFuaWZlc3Qn
+          LCAnLi9pY29uLTE5Mi5wbmcnLCAnLi9pY29uLTUxMi5wbmcnLCAnLi9pY29uLTUxMi1tYXNrYWJsZS5wbmcnLCAnLi9hcHBsZS10b3VjaC1pY29uLnBuZycs
+          ICcuL2Zhdmljb24tMzIucG5nJywgJy4vZmF2aWNvbi00OC5wbmcnXTsKIHNlbGYuYWRkRXZlbnRMaXN0ZW5lcignaW5zdGFsbCcsIGUgPT4gewogICBlLndh
+          aXRVbnRpbChjYWNoZXMub3BlbihDQUNIRSkudGhlbihjID0+IGMuYWRkQWxsKEFTU0VUUy5tYXAoYSA9PiBuZXcgUmVxdWVzdChhLCB7Y2FjaGU6ICdyZWxv
+          YWQnfSkpKSkudGhlbigoKSA9PiBzZWxmLnNraXBXYWl0aW5nKCkpKTsK
+          B64EOF
+          base64 -d /tmp/change.b64 > /tmp/change.diff
+          git apply --whitespace=nowarn /tmp/change.diff
+          git config user.name actions-user
+          git config user.email actions-user@users.noreply.github.com
+          git add -A
+          git commit -m "Fix month summary image label"
+          git push
