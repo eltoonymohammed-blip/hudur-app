@@ -1,7 +1,6 @@
 name: page-v22b
 on:
   workflow_dispatch:
-  push:
 permissions:
   contents: write
 jobs:
