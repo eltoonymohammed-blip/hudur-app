@@ -12527,7 +12527,9 @@ function monthImage(){
   const title=(g?g.name:(monthGroup==='__none'?'بدون مجموعة':'كل المجموعات'));
   const abs=students.filter(inMonthGroup).map(function(s){const st=studentMonth(s.id,m);return {n:s.name,a:st.a,exc:st.exc};})
     .filter(function(x){return x.a>0;}).sort(function(a,b){return b.a-a.a;}).slice(0,5);
-  const W=1080,H=1350;
+  const W=1080;
+  const ch=150,cw=(W-140-3*24)/4;
+  const H=230+2*(ch+24)+ (t.exc?70:20) + 90 + 46 + Math.max(1,abs.length)*52 + 150;
   const c=document.createElement('canvas');c.width=W;c.height=H;
   const x=c.getContext('2d');
   x.direction='rtl';x.textAlign='right';
@@ -12539,9 +12541,8 @@ function monthImage(){
   x.font='30px Tahoma, Arial, sans-serif';
   x.fillStyle='#cfe0ff';
   x.fillText(title,W-70,180);
-  const cards=[['حضور',String(t.pr)],['غياب',String(t.ab)+(t.exc?' (منهم '+t.exc+' بعذر)':'')],['نسبة الحضور',attPct(t.pr,t.ab,t.exc)+'%'],
-               ['دفعوا',String(t.paidC)],['لسه مدفعوش',String(t.tot-t.paidC)],['اتحصّل',t.sum+' ج'],['متبقي',t.due+' ج']];
-  const cw=(W-140-3*24)/4, ch=150;
+  const cards=[['حضور',String(t.pr)],['غياب',String(t.ab)],['نسبة الحضور',attPct(t.pr,t.ab,t.exc)+'%'],['دفعوا',String(t.paidC)],
+               ['لسه مدفعوش',String(t.tot-t.paidC)],['اتحصّل',t.sum+' ج'],['متبقي',t.due+' ج'],['الطلاب',String(t.tot)]];
   cards.forEach(function(it,i){
     const col=i%4,row=Math.floor(i/4);
     const cx=W-70-(col+1)*cw-col*24, cy=230+row*(ch+24);
@@ -12549,25 +12550,30 @@ function monthImage(){
     if(x.roundRect){x.beginPath();x.roundRect(cx,cy,cw,ch,20);x.fill();}
     else{x.fillRect(cx,cy,cw,ch);}
     x.fillStyle='#ffffff';x.font='bold 46px Tahoma, Arial, sans-serif';x.textAlign='center';
-    x.fillText(it[1],cx+cw/2,cy+70);
-    x.fillStyle='#cfe0ff';x.font='24px Tahoma, Arial, sans-serif';
-    x.fillText(it[0],cx+cw/2,cy+112);
+    x.fillText(it[1],cx+cw/2,cy+72);
+    x.fillStyle='#cfe0ff';x.font='23px Tahoma, Arial, sans-serif';
+    x.fillText(it[0],cx+cw/2,cy+114);
     x.textAlign='right';
   });
-  let y=230+2*(ch+24)+50;
+  let y=230+2*(ch+24)+20;
+  if(t.exc){
+    x.fillStyle='#ffd166';x.font='bold 26px Tahoma, Arial, sans-serif';
+    x.fillText('من الغياب: '+t.exc+' بعذر (مش محسوب في النسبة)',W-70,y+26);
+    y+=70;
+  }
   x.fillStyle='#ffffff';x.font='bold 34px Tahoma, Arial, sans-serif';
-  x.fillText('أكتر غياب',W-70,y);
-  y+=46;
-  if(!abs.length){x.font='26px Tahoma, Arial, sans-serif';x.fillStyle='#cfe0ff';x.fillText('مفيش غياب الشهر ده 👍',W-70,y);}
+  x.fillText('أكتر غياب',W-70,y+40);
+  y+=90;
+  if(!abs.length){x.font='26px Tahoma, Arial, sans-serif';x.fillStyle='#cfe0ff';x.fillText('مفيش غياب الشهر ده 👍',W-70,y);y+=52;}
   abs.forEach(function(a){
-    x.font='28px Tahoma, Arial, sans-serif';x.fillStyle='#ffffff';
+    x.font='28px Tahoma, Arial, sans-serif';x.fillStyle='#ffffff';x.textAlign='right';
     x.fillText(a.n+(a.exc?' (منهم '+a.exc+' بعذر)':''),W-70,y);
     x.fillStyle='#ffd166';x.font='bold 28px Tahoma, Arial, sans-serif';x.textAlign='left';
     x.fillText(String(a.a)+' غياب',70,y);x.textAlign='right';
-    y+=44;
+    y+=52;
   });
   x.fillStyle='rgba(255,255,255,.55)';x.font='22px Tahoma, Arial, sans-serif';
-  x.fillText('حضور وانصراف الطلاب · '+new Date().toLocaleDateString('ar-EG'),W-70,H-60);
+  x.fillText('حضور وانصراف الطلاب · '+new Date().toLocaleDateString('ar-EG'),W-70,H-50);
   c.toBlob(function(b){
     const file=new File([b],'hudur-'+m+'.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
