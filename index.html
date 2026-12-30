@@ -10886,7 +10886,12 @@ function mnPick(g){mnGroup=g||'';renderManual();}
 function mnFlt(s){return mnGroup===''?true:(mnGroup==='__none'?!s.groupId:s.groupId===mnGroup);}
 function mnFiltered(){
   const q=(document.getElementById('mnSearch').value||'').trim();
-  return students.filter(function(s){return mnFlt(s)&&(!q||s.name.indexOf(q)>-1||(s.phone||'').indexOf(q)>-1||(s.gphone||'').indexOf(q)>-1);});
+  return students.filter(function(s){return mnFlt(s)&&(!q||stuMatch(s,q));});
+}
+function bulkInTime(s){
+  const g=groups.find(function(x){return x.id===s.groupId;});
+  if(g&&g.start&&timeToMin(g.start)!=null)return g.start;
+  return nowTime();
 }
 function mnVal(r){return r?(r.absent?'absent':(r.out?'out':'in')):'';}
 function renderManual(){
@@ -10957,12 +10962,12 @@ function mnAllPresent(){
   list.forEach(function(s){
     prev[s.id]=rec[s.id]?JSON.parse(JSON.stringify(rec[s.id])):null;
     if(!rec[s.id])rec[s.id]={in:null,out:null,absent:false,g:s.groupId};
-    const r=rec[s.id];r.absent=false;r.out=null;if(!r.in)r.in=t;
+    const r=rec[s.id];r.absent=false;r.out=null;if(!r.in)r.in=bulkInTime(s);
   });
   mnBulkUndo={date:todayKey(),prev:prev};
   save();renderManual();renderToday();
   const bar=document.getElementById('mnUndoBar');
-  if(bar){bar.classList.remove('hidden');const tx=document.getElementById('mnUndoText');if(tx)tx.textContent='✅ اتسجل حضور '+list.length+' طالب الساعة '+t;}
+  if(bar){bar.classList.remove('hidden');const tx=document.getElementById('mnUndoText');if(tx)tx.textContent='✅ اتسجل حضور '+list.length+' طالب من أول الحصة';}
   toast('✅ اتسجل حضور '+list.length+' طالب');
 }
 function mnUndoBulk(){
@@ -11141,7 +11146,7 @@ function renderGroupView(){
   document.getElementById('gvPaid').textContent=paidC;
   document.getElementById('gvSum').textContent=sum;
   const q=(document.getElementById('gvSearch').value||'').trim();
-  const rows=list.filter(function(s){return !q||s.name.indexOf(q)>-1||(s.phone||'').indexOf(q)>-1||(s.gphone||'').indexOf(q)>-1;}).map(function(s){
+  const rows=list.filter(function(s){return !q||stuMatch(s,q);}).map(function(s){
     const r=rec[s.id],pr=prec[s.id];
     const val=r?(r.absent?'absent':(r.out?'out':'in')):'';
     const fee=feeOf(s,m);
@@ -11254,10 +11259,24 @@ function stuAttInfo(id){
   const st=r.absent?'<span class="chip chip-absent">غائب</span>':'<span class="chip chip-in">'+(r.out?'انصرف':'حاضر')+(r.in?' '+esc(r.in):'')+'</span>';
   return '<div class="s-meta">📌 آخر حالة: '+st+' ('+esc(ld)+') · عدد الحصص اللي غابها: <b>'+ab+'</b> · '+esc(absInfoText(id))+'</div>';
 }
+function arNorm(v){
+  return String(v==null?'':v)
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627')
+    .replace(/\u0649/g,'\u064A').replace(/\u0626/g,'\u064A')
+    .replace(/\u0629/g,'\u0647').replace(/\u0624/g,'\u0648')
+    .replace(/\s+/g,' ').trim().toLowerCase();
+}
 function stuMatch(s,q){
   if(!q)return true;
   const hay=[s.name,s.phone,s.gphone,s.schoolNo,s.school,s.status,s.notes].join(' ');
   if(hay.indexOf(q)>-1)return true;
+  const qq=arNorm(q);
+  if(qq){
+    const h=arNorm(hay);
+    if(h.indexOf(qq)>-1)return true;
+    if(h.replace(/ /g,'').indexOf(qq.replace(/ /g,''))>-1)return true;
+  }
   const qd=String(q).replace(/[^0-9]/g,'');
   if(!qd)return false;
   return [s.phone,s.gphone,s.schoolNo].some(function(v){return String(v||'').replace(/[^0-9]/g,'').indexOf(qd)>-1;});
@@ -11592,7 +11611,7 @@ function sessAllPresent(){
   const rec=sessRec(s.id);
   list.forEach(function(st){
     if(!rec[st.id])rec[st.id]={in:null,out:null,absent:false};
-    const r=rec[st.id];r.absent=false;r.out=null;if(!r.in)r.in=t;
+    const r=rec[st.id];r.absent=false;r.out=null;if(!r.in)r.in=bulkInTime(st);
     sessMirror(s,st.id,r);
   });
   save();renderSession();toast('✅ اتسجل حضور '+list.length+' طالب');
@@ -12051,7 +12070,7 @@ function mnAbsByNums(){
     if(!rec[s.id])rec[s.id]={in:null,out:null,absent:false,g:s.groupId};
     const r=rec[s.id];
     if(absent[s.id]){r.absent=true;r.in=null;r.out=null;}
-    else{r.absent=false;r.out=null;if(!r.in)r.in=t;}
+    else{r.absent=false;r.out=null;if(!r.in)r.in=bulkInTime(s);}
   });
   mnBulkUndo={date:todayKey(),prev:prev};
   if(el)el.value='';
@@ -12337,10 +12356,21 @@ function doPrint(title,meta,html){
   const a=document.getElementById('printArea');
   a.innerHTML='<h2>'+esc(title)+'</h2><div class="pmeta">'+esc(meta||'')+' · طُبع: '+new Date().toLocaleDateString('ar-EG')+'</div>'+html;
   document.body.classList.add('printing');
-  const done=()=>{window.removeEventListener('afterprint',done);setTimeout(function(){document.body.classList.remove('printing');a.innerHTML='';},1200);};
+  let cleared=false,printedAt=0;
+  const clear=(delay)=>{
+    if(cleared)return;cleared=true;
+    window.removeEventListener('afterprint',done);
+    window.removeEventListener('focus',onFocus);
+    clearTimeout(safety);
+    setTimeout(function(){document.body.classList.remove('printing');a.innerHTML='';},delay||1200);
+  };
+  const done=()=>{clear(1200);};
+  const onFocus=()=>{if(printedAt&&Date.now()-printedAt>1200)setTimeout(function(){clear(400);},250);};
   window.addEventListener('afterprint',done);
+  window.addEventListener('focus',onFocus);
+  const safety=setTimeout(function(){if(printedAt)clear();},300000);
   let fired=false;
-  const fire=()=>{if(fired)return;fired=true;try{window.print();}catch(e){}};
+  const fire=()=>{if(fired)return;fired=true;printedAt=Date.now();try{window.print();}catch(e){clear();}};
   const imgs=[].slice.call(a.querySelectorAll('img'));
   if(!imgs.length){setTimeout(fire,80);return;}
   let left=imgs.length;
