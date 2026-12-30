@@ -1,9 +1,6 @@
 name: page-v11
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/page-v11.yml'
 permissions:
   contents: write
 jobs:
