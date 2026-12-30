@@ -108,15 +108,17 @@
   /* ---- تسجيل الحضور يدوي ---- */
   .mnrow{display:flex;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
   .mnrow:last-child{border-bottom:none;}
-  .mnrow .mn-info{flex:1;min-width:118px;}
+  .mnrow .mn-info{flex:1;min-width:92px;}
   .mnrow .mn-name{font-weight:600;font-size:14.5px;}
+  .mn-num{flex:none;width:18px;height:18px;border-radius:50%;background:var(--soft);color:var(--muted);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+  .mnrow .seg button{padding:7px 6px;font-size:11.5px;}
   .mnrow .mn-meta{font-size:11.5px;color:var(--muted);margin-top:2px;}
   .seg{display:flex;gap:4px;flex:none;}
   .seg button{padding:8px 10px;font-size:12.5px;font-weight:700;border-radius:8px;background:var(--soft);color:var(--ink);}
   .seg button.on-in{background:var(--green);color:#fff;}
   .seg button.on-out{background:var(--blue);color:#fff;}
   .seg button.on-abs{background:var(--red);color:#fff;}
-  .mn-time{padding:8px 9px;font-size:12.5px;border-radius:8px;background:var(--soft);color:var(--ink);font-weight:700;flex:none;}
+  .mn-time{padding:7px 7px;font-size:12px;border-radius:8px;background:var(--soft);color:var(--ink);font-weight:700;flex:none;}
   .fab.green{background:linear-gradient(135deg,#1a9e54,#127a41);}
 
   #printArea{display:none;}
@@ -295,6 +297,10 @@
         <button class="btn-primary" onclick="mnAllPresent()">✅ الكل حاضر</button>
         <button class="btn-ghost" onclick="mnClearDay()">↺ تصفير تسجيل اليوم</button>
       </div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <input type="text" id="mnAbsNums" placeholder="أرقام الغائبين: 2 5 9" inputmode="numeric" onkeydown="if(event.key==='Enter')mnAbsByNums()">
+        <button class="btn-primary" style="flex:none;" onclick="mnAbsByNums()">علّم غائب</button>
+      </div>
       <div id="mnUndoBar" class="hidden" style="display:flex;align-items:center;gap:8px;margin-top:8px;background:var(--chip-in);border-radius:10px;padding:8px;">
         <div id="mnUndoText" style="flex:1;font-size:12.5px;"></div>
         <button class="mini o" onclick="mnUndoBulk()">↺ تراجع</button>
@@ -384,6 +390,11 @@
 
   <section id="tab-follow" class="hidden">
     <div class="card">
+      <h3 class="sec">⚠️ طلاب محتاجين متابعة (<span id="riskCount">0</span>)</h3>
+      <div id="riskList"></div>
+      <div class="fee-note">بيظهروا هنا لو حضورهم في الشهر أقل من 75% أو غابوا 3 مرات ورا بعض.</div>
+    </div>
+    <div class="card">
       <h3 class="sec">متابعة شهر</h3>
       <input type="month" id="followMonth" onchange="renderFollow()">
       <div class="chiprow" id="followGroups"></div>
@@ -406,6 +417,12 @@
       <h3 class="sec">🗓️ غياب الشهر</h3>
       <div id="absentList"></div>
       <button class="btn-ghost" style="width:100%;margin-top:8px;" onclick="copyList('abs')">📋 نسخ قايمة الغياب</button>
+    </div>
+    <div class="card">
+      <h3 class="sec">✉️ رسالة الدفع (القالب)</h3>
+      <textarea id="waPayTemplate" rows="3"></textarea>
+      <div class="fee-note">{name} اسم الطالب، {month} اسم الشهر، {amount} المبلغ.</div>
+      <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="savePayTemplate()">حفظ قالب الدفع</button>
     </div>
     <div class="card">
       <h3 class="sec">✉️ رسالة الغياب (القالب)</h3>
@@ -444,6 +461,12 @@
       </div>
       <div class="fee-note">الحضور والغياب هنا للشهر المختار بس — أول كل شهر الحضور بيبدأ من جديد والشهر اللي فات بيفضل محفوظ. دوس على اسم الطالب يفتح تقريره.</div>
     </div>
+    <div class="card">
+      <h3 class="sec">✉️ رسايل اللي مدفعوش (<span id="monthRemindCount">0</span>)</h3>
+      <div id="monthRemind"></div>
+      <button class="btn-ghost" style="width:100%;margin-top:8px;" onclick="copyPayReminders()">📋 انسخ كل الرسايل</button>
+      <div class="fee-note">كل زر 📲 بيفتح واتساب ولي الأمر برسالة جاهزة فيها اسم الطالب والمبلغ — تراجعها وتدوس إرسال. نص الرسالة بيتعدّل من تبويب «متابعة».</div>
+    </div>
   </section>
 
   <section id="tab-history" class="hidden">
@@ -459,6 +482,11 @@
     <div class="card">
       <h3 class="sec">تقرير طالب</h3>
       <select id="reportStudent" onchange="renderReport()"></select>
+      <div class="row" style="margin-top:8px;">
+        <input type="month" id="reportMonth" onchange="renderReport()">
+        <button class="btn-primary" onclick="printStudentMonth()">🖨️ تقرير الشهر</button>
+      </div>
+      <div class="fee-note">تقرير صفحة واحدة لشهر واحد: نسبة الحضور، تواريخ الغياب، وحالة الدفع — ينفع تطبعه أو تحفظه PDF وتبعته لولي الأمر.</div>
       <div id="reportBox" style="margin-top:10px;"></div>
       <button class="btn-ghost" style="width:100%;margin-top:8px;" onclick="printReport()">🖨️ طباعة التقرير</button>
     </div>
@@ -477,6 +505,10 @@
       <div style="display:flex;gap:6px;margin-bottom:8px;"><select id="qrPrintGroup" style="flex:1;" onfocus="fillQRGroups()"><option value="">كل المجموعات</option></select>
       <button class="btn-primary" style="flex:2;" onclick="printAllQR()">🖨️ باركود الطلاب + الاسم</button></div>
       <button class="btn-primary" style="width:100%;" onclick="printPay()">🖨️ المدفوعات (الشهر المختار في تبويب المدفوعات)</button>
+    </div>
+    <div class="card" id="syncCard">
+      <h3 class="sec">🔄 مزامنة بين الأجهزة</h3>
+      <div id="syncBody"></div>
     </div>
     <div class="card" id="backupCard">
       <h3 class="sec">💾 نسخة احتياطية (مهم)</h3>
@@ -10693,6 +10725,7 @@ students.forEach(s=>{s.phone=s.phone||'';s.gphone=s.gphone||'';s.groupId=s.group
   s.recit=s.recit||'';s.recitW=s.recitW||'';s.interact=s.interact||'';s.level=s.level||'';s.notes=s.notes||'';});
 groups.forEach((g,i)=>{g.code=g.code||String(i+1);g.teacher=g.teacher||'';g.grade=g.grade||'';g.system=g.system||'شهري';});
 if(typeof settings.waTemplate!=='string'||!settings.waTemplate.trim())settings.waTemplate=DEFAULT_TEMPLATE;
+if(typeof settings.waPayTemplate!=='string'||!settings.waPayTemplate.trim())settings.waPayTemplate='';
 let todayFilter='',payFilter='',followFilter='';
 
 function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
@@ -10715,6 +10748,7 @@ function save(){
     }catch(e){}
   }
   try{updateNavBadges();}catch(e){}
+  try{if(!syncBusy)scheduleSync();}catch(e){}
 }
 function pad(n){return String(n).padStart(2,'0');}
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
@@ -10872,6 +10906,7 @@ function renderManual(){
     const r=rec[s.id],val=mnVal(r);
     if(val==='in')inC++;else if(val==='out')outC++;else if(val==='absent')abC++;
     return '<div class="mnrow">'
+      +'<div class="mn-num">'+(list.indexOf(s)+1)+'</div>'
       +'<div class="mn-info"><div class="mn-name">'+esc(s.name)+'</div><div class="mn-meta">'+esc(groupName(s.groupId))+' '+statusChip(r)+lateChip(s,r)+'</div></div>'
       +'<div class="seg">'
       +'<button class="'+(val==='in'?'on-in':'')+'" onclick="mnSet(\''+s.id+'\',\'in\')">حاضر</button>'
@@ -11744,6 +11779,9 @@ function renderFollow(){
   else aBox.innerHTML='<table><tr><th>الطالب</th><th>المجموعة</th><th>أيام الغياب</th></tr>'+
     rows.map(s=>'<tr><td>'+esc(s.name)+'</td><td>'+esc(groupName(s.groupId))+'</td><td>'+counts[s.id]+'</td></tr>').join('')+'</table>';
   document.getElementById('waTemplate').value=settings.waTemplate||DEFAULT_TEMPLATE;
+  const pt=document.getElementById('waPayTemplate');
+  if(pt)pt.value=settings.waPayTemplate||DEFAULT_PAY_TEMPLATE;
+  try{renderRisk();}catch(e){}
 }
 function saveTemplate(){
   const t=document.getElementById('waTemplate').value.trim();
@@ -11775,6 +11813,252 @@ function copyList(kind){
     text='غياب شهر '+m+':\n'+rows.map(s=>'- '+s.name+': '+counts[s.id]+' يوم').join('\n');
   }
   copyText(text);
+}
+
+/* ---- مزامنة بين الأجهزة (Firestore REST، شغالة أوفلاين) ---- */
+const SYNC_PROJECT='for-you-bc7f8';
+const SYNC_APIKEY='AIzaSyB1G3IUyjPklP1-eEzQ4SoBvxQmK-CsNtA';
+let syncBusy=false,syncTimer=null,syncFail=false;
+function randKey(n){const a='abcdefghijkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<(n||28);i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
+function syncDocURL(key){return 'https://firestore.googleapis.com/v1/projects/'+SYNC_PROJECT+'/databases/(default)/documents/hudurSync/'+encodeURIComponent(key)+'?key='+SYNC_APIKEY;}
+function syncReady(){return !!(settings&&settings.syncKey);}
+function syncPayload(){
+  return {v:1,device:settings.deviceId||'',updatedAt:Date.now(),
+    students:students,groups:groups,att:att,pay:pay,sessions:sessions,satt:satt,
+    settings:{defaultFee:settings.defaultFee||'',waTemplate:settings.waTemplate||'',waPayTemplate:settings.waPayTemplate||''}};
+}
+function refreshAll(){
+  try{renderStudents();renderGroups();renderToday();renderPay();renderFollow();renderMonth();}catch(e){}
+  try{updateNavBadges();renderBackupNote();checkBackupBanner();}catch(e){}
+}
+async function syncPull(){
+  const r=await fetch(syncDocURL(settings.syncKey),{cache:'no-store'});
+  if(r.status===404)return null;
+  if(!r.ok)throw new Error('pull '+r.status);
+  const j=await r.json();
+  const raw=j&&j.fields&&j.fields.payload&&j.fields.payload.stringValue;
+  return raw?JSON.parse(raw):null;
+}
+async function syncPush(){
+  const body={fields:{payload:{stringValue:JSON.stringify(syncPayload())},updatedAt:{integerValue:String(Date.now())}}};
+  const url=syncDocURL(settings.syncKey)+'&updateMask.fieldPaths=payload&updateMask.fieldPaths=updatedAt';
+  const r=await fetch(url,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('push '+r.status);
+  return true;
+}
+function mergeRemote(remote){
+  if(!remote)return false;
+  let changed=false;
+  (remote.students||[]).forEach(function(rs){if(!students.some(function(s){return s.id===rs.id;})){students.push(rs);changed=true;}});
+  (remote.groups||[]).forEach(function(rg){if(!groups.some(function(g){return g.id===rg.id;})){groups.push(rg);changed=true;}});
+  Object.keys(remote.att||{}).forEach(function(d){
+    if(!att[d]){att[d]=remote.att[d];changed=true;return;}
+    Object.keys(remote.att[d]||{}).forEach(function(sid){if(!att[d][sid]){att[d][sid]=remote.att[d][sid];changed=true;}});
+  });
+  Object.keys(remote.pay||{}).forEach(function(m){
+    if(!pay[m]){pay[m]=remote.pay[m];changed=true;return;}
+    Object.keys(remote.pay[m]||{}).forEach(function(sid){if(!pay[m][sid]){pay[m][sid]=remote.pay[m][sid];changed=true;}});
+  });
+  (remote.sessions||[]).forEach(function(rs){if(!sessions.some(function(x){return x.id===rs.id;})){sessions.push(rs);changed=true;}});
+  Object.keys(remote.satt||{}).forEach(function(k){if(!satt[k]){satt[k]=remote.satt[k];changed=true;}});
+  const rs=remote.settings||{};
+  ['defaultFee','waTemplate','waPayTemplate'].forEach(function(k){
+    if(rs[k]&&!settings[k]){settings[k]=rs[k];changed=true;}
+  });
+  return changed;
+}
+async function syncNow(silent){
+  if(!syncReady()||syncBusy)return;
+  syncBusy=true;
+  try{
+    const remote=await syncPull();
+    const changed=mergeRemote(remote);
+    if(changed)save();
+    await syncPush();
+    settings.lastSyncAt=Date.now();syncFail=false;
+    try{localStorage.setItem(LS_SET,JSON.stringify(settings));}catch(e){}
+    if(changed)refreshAll();
+    if(!silent)toast('اتزامن ✅');
+  }catch(e){
+    syncFail=true;
+    if(!silent)toast('المزامنة مش متاحة دلوقتي — بياناتك محفوظة على الموبايل وهتتزامن لما النت يرجع');
+  }finally{
+    syncBusy=false;
+    renderSyncCard();
+  }
+}
+function scheduleSync(){
+  if(!syncReady()||syncBusy)return;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(function(){syncNow(true);},2500);
+}
+function syncEnable(){
+  if(!settings.syncKey){
+    settings.syncKey=randKey(28);
+    settings.deviceId=settings.deviceId||randKey(10);
+    save();
+  }
+  syncNow(false);
+  renderSyncCard();
+}
+function syncCopyKey(){
+  if(settings.syncKey)copyText(settings.syncKey);
+}
+function syncLink(){
+  const k=prompt('الصق كود المزامنة من الموبايل التاني:','');
+  if(!k)return;
+  const key=String(k).trim();
+  if(key.length<16){toast('الكود قصير — اتأكد إنك ناسخه كامل');return;}
+  if(!confirm('هتربط التطبيق بالكود ده وتجيب كل البيانات اللي عليه. البيانات اللي على الموبايل ده هتتضاف عليه، ومش هتتمسح.'))return;
+  settings.syncKey=key;
+  settings.deviceId=settings.deviceId||randKey(10);
+  save();
+  syncNow(false);
+  renderSyncCard();
+}
+function syncStop(){
+  if(!confirm('توقف المزامنة على الموبايل ده؟ البيانات هتفضل على الموبايل ومش هتتزامن تاني.'))return;
+  delete settings.syncKey;save();renderSyncCard();toast('اتوقفت المزامنة');
+}
+function renderSyncCard(){
+  const box=document.getElementById('syncBody');if(!box)return;
+  if(!syncReady()){
+    box.innerHTML='<div class="fee-note">لو غيّرت الموبايل أو ضاع، المزامنة بترجّع كل الطلاب والحضور والمدفوعات على الجهاز الجديد. شغّلها هنا، وهتطلعلك «كود مزامنة» تكتبه على الجهاز التاني مرة واحدة.</div>'
+      +'<button class="btn-primary" style="width:100%;margin-top:8px;" onclick="syncEnable()">🔄 شغّل المزامنة</button>'
+      +'<button class="btn-ghost" style="width:100%;margin-top:8px;" onclick="syncLink()">🔗 اربط بكود من جهاز تاني</button>';
+    return;
+  }
+  const last=settings.lastSyncAt?new Date(settings.lastSyncAt).toLocaleString('ar-EG'):'لسه';
+  box.innerHTML='<div class="fee-note">شغالة · آخر مزامنة: <b>'+esc(last)+'</b>'+(syncFail?' · <span style="color:var(--red)">آخر محاولة فشلت (مفيش نت؟)</span>':'')+'</div>'
+    +'<div style="margin:8px 0;padding:10px;border:1px dashed var(--line);border-radius:10px;direction:ltr;text-align:center;font-weight:700;letter-spacing:1px;word-break:break-all;">'+esc(settings.syncKey)+'</div>'
+    +'<div class="row" style="margin-bottom:8px;"><button class="btn-primary" onclick="syncNow(false)">مزامنة الآن</button><button class="btn-ghost" onclick="syncCopyKey()">📋 انسخ الكود</button></div>'
+    +'<div class="row"><button class="btn-ghost" onclick="syncLink()">🔗 اربط بجهاز تاني</button><button class="btn-ghost" onclick="syncStop()">إيقاف</button></div>'
+    +'<div class="fee-note">الكود ده بيفتح بيانات طلابك — متبعتهوش لحد. التطبيق بيشتغل عادي من غير نت، وبيزامن لوحده أول ما النت يرجع.</div>';
+}
+
+/* ---- رسايل الدفع + تقرير الشهر + طلاب محتاجين متابعة + غياب بالأرقام ---- */
+const DEFAULT_PAY_TEMPLATE='السلام عليكم، فاضل اشتراك {name} لشهر {month}: {amount} جنيه. برجاء السداد في أقرب وقت. شكرًا لحضرتك.';
+function payMsg(s,m){
+  const fee=feeOf(s,m)||'';
+  const t=(settings&&settings.waPayTemplate&&settings.waPayTemplate.trim())?settings.waPayTemplate:DEFAULT_PAY_TEMPLATE;
+  return t.split('{name}').join(s.name).split('{month}').join(monthName(m)).split('{amount}').join(String(fee));
+}
+function waPayURL(s,m){
+  const num=normPhone(s.gphone||s.phone);
+  if(!num)return '';
+  return 'https://wa.me/'+num+'?text='+encodeURIComponent(payMsg(s,m));
+}
+function waPay(sid){
+  const m=monthSel||monthKey();
+  const s=students.find(function(x){return x.id===sid;});if(!s)return;
+  const u=waPayURL(s,m);
+  if(!u){toast('مفيش رقم ولي أمر للطالب ده — ضيفه من ✏️');return;}
+  window.open(u,'_blank');
+}
+function copyPayReminders(){
+  const m=monthSel||monthKey(),rec=pay[m]||{};
+  const list=students.filter(inMonthGroup).filter(function(s){return !(rec[s.id]&&rec[s.id].paid);});
+  if(!list.length){toast('كل الطلاب دفعوا الشهر ده 🎉');return;}
+  copyText(list.map(function(s){return payMsg(s,m);}).join('\n\n'));
+}
+function savePayTemplate(){
+  const t=document.getElementById('waPayTemplate').value.trim();
+  if(!t){toast('القالب مينفعش يبقى فاضي');return;}
+  settings.waPayTemplate=t;save();toast('اتحفظ قالب الدفع ✅');
+}
+function renderMonthRemind(m){
+  const rec=pay[m]||{};
+  const list=students.filter(inMonthGroup).filter(function(s){return !(rec[s.id]&&rec[s.id].paid);});
+  const cnt=document.getElementById('monthRemindCount');
+  if(cnt)cnt.textContent=list.length;
+  const box=document.getElementById('monthRemind');if(!box)return;
+  if(!list.length){box.innerHTML='<div class="empty">كل الطلاب دفعوا الشهر ده 🎉</div>';return;}
+  box.innerHTML=list.map(function(s){
+    const fee=feeOf(s,m);
+    return '<div class="student"><div class="avatar">'+esc((s.name||'؟').charAt(0))+'</div>'
+      +'<div class="s-info"><div class="s-name">'+esc(s.name)+'</div><div class="s-meta">'+esc(groupName(s.groupId))+(fee?' · '+esc(String(fee))+' ج':'')+(s.gphone?' · '+fmtPhone(s.gphone):' · مفيش رقم')+'</div></div>'
+      +'<div class="actions">'+((s.gphone||s.phone)?'<button class="mini w" onclick="waPay(\''+s.id+'\')">📲 واتساب</button>':'<button class="mini o" onclick="openEdit(\''+s.id+'\')">✏️ ضيف الرقم</button>')+'</div></div>';
+  }).join('');
+}
+function monthReportHTML(sid,m){
+  const s=students.find(function(x){return x.id===sid;});if(!s)return '';
+  const st=studentMonth(s.id,m),rec=(pay[m]||{})[s.id],paid=!!(rec&&rec.paid);
+  const pct=(st.p+st.a)?Math.round(st.p/(st.p+st.a)*100):0;
+  const fee=feeOf(s,m);
+  return '<table>'
+    +'<tr><th>الطالب</th><td>'+esc(s.name)+'</td><th>المجموعة</th><td>'+esc(groupName(s.groupId))+'</td></tr>'
+    +'<tr><th>الشهر</th><td>'+esc(monthName(m))+'</td><th>نسبة الحضور</th><td>'+pct+'%</td></tr>'
+    +'<tr><th>أيام الحضور</th><td>'+st.p+'</td><th>أيام الغياب</th><td>'+st.a+'</td></tr>'
+    +'<tr><th>تواريخ الغياب</th><td colspan="3">'+(st.abs.length?esc(st.abs.join('، ')):'ولا يوم')+'</td></tr>'
+    +'<tr><th>الاشتراك</th><td>'+(paid?('دفع '+esc(String(rec.amount||''))+' ج'):('لم يدفع'+(fee?' ('+esc(String(fee))+' ج)':'')))+'</td><th>تاريخ الدفع</th><td>'+esc((rec&&rec.date)||'—')+'</td></tr>'
+    +'</table>';
+}
+function printStudentMonth(){
+  const sel=document.getElementById('reportStudent');
+  const id=sel?sel.value:'';
+  const mEl=document.getElementById('reportMonth');
+  const m=(mEl&&mEl.value)||monthKey();
+  if(!id){toast('اختار الطالب الأول');return;}
+  const s=students.find(function(x){return x.id===id;});if(!s)return;
+  const html=monthReportHTML(s.id,m);
+  if(!html){toast('مفيش بيانات للطالب ده');return;}
+  doPrint('تقرير '+s.name+' — '+monthName(m),'المجموعة: '+groupName(s.groupId),html);
+}
+function renderRisk(){
+  const mEl=document.getElementById('followMonth');
+  const m=(mEl&&mEl.value)||monthKey();
+  const list=students.filter(function(s){return inFlt(s,followFilter);});
+  const rows=[];
+  list.forEach(function(s){
+    const st=studentMonth(s.id,m);
+    const tot=st.p+st.a;
+    const pct=tot?Math.round(st.p/tot*100):null;
+    const streak=sessStreak(s.id);
+    const low=(pct!==null&&pct<75);
+    const streakBad=streak>=3;
+    if(low||streakBad)rows.push({s:s,pct:pct,streak:streak,abs:st.a});
+  });
+  rows.sort(function(a,b){return (a.pct===null?101:a.pct)-(b.pct===null?101:b.pct);});
+  const cnt=document.getElementById('riskCount');if(cnt)cnt.textContent=rows.length;
+  const box=document.getElementById('riskList');if(!box)return;
+  if(!rows.length){box.innerHTML='<div class="empty">مفيش حد محتاج متابعة الشهر ده 👍</div>';return;}
+  box.innerHTML=rows.map(function(r){
+    const bits=[];
+    if(r.pct!==null)bits.push('حضور '+r.pct+'%');
+    if(r.abs)bits.push(r.abs+' غياب');
+    if(r.streak>=3)bits.push(r.streak+' ورا بعض');
+    return '<div class="student"><div class="avatar">'+esc((r.s.name||'؟').charAt(0))+'</div>'
+      +'<div class="s-info"><div class="s-name">'+esc(r.s.name)+'</div><div class="s-meta">'+esc(groupName(r.s.groupId))+' · '+esc(bits.join(' · '))+'</div></div>'
+      +'<div class="actions">'+((r.s.gphone||r.s.phone)?'<button class="mini w" onclick="waGuardian(\''+r.s.id+'\')">📲 واتساب</button>':'<button class="mini o" onclick="openEdit(\''+r.s.id+'\')">✏️ ضيف الرقم</button>')+'</div></div>';
+  }).join('');
+}
+function mnAbsByNums(){
+  const el=document.getElementById('mnAbsNums');
+  const raw=(el&&el.value)||'';
+  const nums=raw.split(/[^0-9]+/).filter(function(x){return x!=='';}).map(function(x){return parseInt(x,10);});
+  if(!nums.length){toast('اكتب أرقام الغائبين، مثال: 2 5 9');return;}
+  const list=mnFiltered();
+  if(!list.length){toast('مفيش طلاب في القائمة');return;}
+  const bad=nums.filter(function(n){return n<1||n>list.length;});
+  if(bad.length){toast('أرقام غلط: '+bad.join('، ')+' — الأرقام من 1 لـ '+list.length);return;}
+  const t=nowTime();
+  const rec=dayRec(todayKey());
+  const prev={};
+  const absent={};
+  nums.forEach(function(n){absent[list[n-1].id]=true;});
+  list.forEach(function(s){
+    prev[s.id]=rec[s.id]?JSON.parse(JSON.stringify(rec[s.id])):null;
+    if(!rec[s.id])rec[s.id]={in:null,out:null,absent:false,g:s.groupId};
+    const r=rec[s.id];
+    if(absent[s.id]){r.absent=true;r.in=null;r.out=null;}
+    else{r.absent=false;r.out=null;if(!r.in)r.in=t;}
+  });
+  mnBulkUndo={date:todayKey(),prev:prev};
+  if(el)el.value='';
+  save();renderManual();renderToday();
+  const bar=document.getElementById('mnUndoBar');
+  if(bar){bar.classList.remove('hidden');const tx=document.getElementById('mnUndoText');if(tx)tx.textContent='✅ حاضر '+list.length+' · غائب '+nums.length;}
+  toast('✅ حاضر '+list.length+' · غائب '+nums.length);
 }
 
 /* ---- نسخة احتياطية + أشرطة التنبيه + شارة المدفوعات ---- */
@@ -11827,7 +12111,7 @@ function restoreFrom(input){
     sessions=d.sessions||[];satt=d.satt||{};
     students.forEach(function(s){['phone','gphone','groupId','fee','grade','school','schoolNo','status','hw','exam1','exam2','recit','recitW','interact','level','notes'].forEach(function(k){s[k]=s[k]||'';});});
     save();
-    renderStudents();renderGroups();renderToday();renderPay();renderFollow();renderMonth();renderBackupNote();checkBackupBanner();
+    renderStudents();renderGroups();renderToday();renderPay();renderFollow();renderMonth();renderBackupNote();checkBackupBanner();renderSyncCard();
     toast('اترجعت البيانات ✅ '+students.length+' طالب');
   };
   rd.readAsText(file);
@@ -11960,6 +12244,7 @@ function renderMonth(){
   document.getElementById('mUnpaid').textContent=list.length-paidC;
   document.getElementById('mCollected').textContent=sum;
   document.getElementById('mDue').textContent=due;
+  try{renderMonthRemind(m);}catch(e){}
 }
 function printMonth(){
   const m=monthSel||monthKey(),rec=pay[m]||{};
@@ -12150,12 +12435,14 @@ function clearAll(){
   document.getElementById('histDate').value=todayKey();
   document.getElementById('payMonth').value=monthKey();
   document.getElementById('followMonth').value=monthKey();
+  const rmEl=document.getElementById('reportMonth');if(rmEl)rmEl.value=monthKey();
   fillGroupSelect(document.getElementById('newGroup'),'');renderDayBoxes([]);
   applyTheme(curTheme());
   monthSel=monthKey();
   try{checkNewMonth();}catch(e){}
   try{const _ap=autoPickGroup();if(_ap&&!todayFilter)todayFilter=_ap;}catch(e){}
   try{updateNavBadges();renderBackupNote();checkBackupBanner();}catch(e){}
+  try{renderSyncCard();if(syncReady()){setTimeout(function(){syncNow(true);},1200);}}catch(e){}
   document.getElementById('waTemplate').value=settings.waTemplate||DEFAULT_TEMPLATE;
   ['renderToday','renderStudents','renderGroups','renderPay'].forEach(function(f){try{window[f]();}catch(e){console.warn(f,e);}});
   document.getElementById('newName').addEventListener('keydown',e=>{if(e.key==='Enter')addStudent();});
